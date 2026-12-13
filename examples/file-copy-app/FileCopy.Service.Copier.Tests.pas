@@ -8,6 +8,7 @@ interface
 
 uses
   System.SysUtils,
+  System.Generics.Collections,
   System.IOUtils,
   System.Types,
   DUnitX.TestFramework,
@@ -22,6 +23,7 @@ type
     FSourceDir: string;
     FDestDir: string;
     procedure CreateTempFiles(ACount: Integer);
+    procedure AssertCopiedFile(const AFileName: string);
   public
     [Setup]
     procedure Setup;
@@ -29,7 +31,7 @@ type
     procedure TearDown;
 
     [Test]
-    procedure ListFiles_WithFiles_ReturnsCorrectCount;
+    procedure ListFiles_WithFiles_ReturnsAllSourceFiles;
 
     [Test]
     procedure ListFiles_EmptyDirectory_ReturnsEmptyArray;
@@ -87,7 +89,19 @@ begin
   end;
 end;
 
-procedure TFileCopierServiceTest.ListFiles_WithFiles_ReturnsCorrectCount;
+procedure TFileCopierServiceTest.AssertCopiedFile(const AFileName: string);
+var
+  LSourceFile: string;
+  LDestFile: string;
+begin
+  LSourceFile := TPath.Combine(FSourceDir, AFileName);
+  LDestFile := TPath.Combine(FDestDir, AFileName);
+  Assert.IsTrue(TFile.Exists(LDestFile), AFileName);
+  Assert.AreEqual(TFile.ReadAllText(LSourceFile),
+    TFile.ReadAllText(LDestFile), AFileName);
+end;
+
+procedure TFileCopierServiceTest.ListFiles_WithFiles_ReturnsAllSourceFiles;
 var
   LFiles: TStringDynArray;
 begin
@@ -96,6 +110,9 @@ begin
   LFiles := FService.ListFiles(FSourceDir);
 
   Assert.AreEqual(3, Length(LFiles));
+  Assert.IsTrue(TArray.Contains<string>(LFiles, TPath.Combine(FSourceDir, 'file_1.txt')));
+  Assert.IsTrue(TArray.Contains<string>(LFiles, TPath.Combine(FSourceDir, 'file_2.txt')));
+  Assert.IsTrue(TArray.Contains<string>(LFiles, TPath.Combine(FSourceDir, 'file_3.txt')));
 end;
 
 procedure TFileCopierServiceTest.ListFiles_EmptyDirectory_ReturnsEmptyArray;
@@ -112,7 +129,7 @@ begin
   Assert.WillRaise(
     procedure
     begin
-      FService.ListFiles('C:\path\nonexistent\xyz');
+      FService.ListFiles(TPath.Combine(FTempDir, 'missing'));
     end,
     EDirectoryNotFoundException);
 end;
@@ -129,6 +146,9 @@ begin
   Assert.AreEqual(3, LCopied);
   LDestFiles := TDirectory.GetFiles(FDestDir);
   Assert.AreEqual(3, Length(LDestFiles));
+  AssertCopiedFile('file_1.txt');
+  AssertCopiedFile('file_2.txt');
+  AssertCopiedFile('file_3.txt');
 end;
 
 procedure TFileCopierServiceTest.CopyFiles_NonExistentSource_RaisesException;
@@ -136,7 +156,7 @@ begin
   Assert.WillRaise(
     procedure
     begin
-      FService.CopyFiles('C:\path\nonexistent\xyz', FDestDir);
+      FService.CopyFiles(TPath.Combine(FTempDir, 'missing'), FDestDir);
     end,
     EDirectoryNotFoundException);
 end;
@@ -154,27 +174,29 @@ begin
 end;
 
 procedure TFileCopierServiceTest.CopyFiles_WithCallback_ReportsProgress;
+const
+  FILE_COUNT = 3;
 var
   LCallbackCount: Integer;
-  LLastCurrent: Integer;
-  LLastTotal: Integer;
+  LReportedNames: TArray<string>;
 begin
-  CreateTempFiles(3);
+  CreateTempFiles(FILE_COUNT);
+  SetLength(LReportedNames, FILE_COUNT);
   LCallbackCount := 0;
-  LLastCurrent := 0;
-  LLastTotal := 0;
 
   FService.CopyFiles(FSourceDir, FDestDir,
     procedure(const AFileName: string; ACurrent, ATotal: Integer)
     begin
+      Assert.IsTrue(LCallbackCount < FILE_COUNT);
+      Assert.AreEqual(LCallbackCount + 1, ACurrent);
+      Assert.AreEqual(FILE_COUNT, ATotal);
+      Assert.IsFalse(TArray.Contains<string>(LReportedNames, AFileName));
+      AssertCopiedFile(AFileName);
+      LReportedNames[LCallbackCount] := AFileName;
       Inc(LCallbackCount);
-      LLastCurrent := ACurrent;
-      LLastTotal := ATotal;
     end);
 
-  Assert.AreEqual(3, LCallbackCount, 'Callback should be called 3 times');
-  Assert.AreEqual(3, LLastCurrent, 'Last ACurrent should be 3');
-  Assert.AreEqual(3, LLastTotal, 'ATotal should be 3');
+  Assert.AreEqual(FILE_COUNT, LCallbackCount);
 end;
 
 procedure TFileCopierServiceTest.CopyFiles_EmptySource_ReturnsZero;
@@ -189,7 +211,6 @@ end;
 procedure TFileCopierServiceTest.CopyFiles_ExistingFile_OverwritesDestination;
 var
   LDestFile: string;
-  LContent: string;
 begin
   CreateTempFiles(1);
   TDirectory.CreateDirectory(FDestDir);
@@ -198,8 +219,7 @@ begin
 
   FService.CopyFiles(FSourceDir, FDestDir);
 
-  LContent := TFile.ReadAllText(LDestFile);
-  Assert.AreEqual('File content 1', LContent);
+  AssertCopiedFile('file_1.txt');
 end;
 
 initialization

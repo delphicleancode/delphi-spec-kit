@@ -13,10 +13,14 @@ uses
   DUnitX.Loggers.Console,
   DUnitX.Loggers.Xml.NUnit,
   DUnitX.TestFramework,
-  FileCopy.Service.Copier in 'FileCopy.Service.Copy.pas',
-  FileCopy.Service.Copier.Tests in 'FileCopy.Service.Copy.Tests.pas';
+  FileCopy.Service.Copier in 'FileCopy.Service.Copier.pas',
+  FileCopy.Service.Copier.Tests in 'FileCopy.Service.Copier.Tests.pas';
 
 {$IFNDEF TESTINSIGHT}
+const
+  EXIT_SUCCESS = 0;
+  EXIT_FAILURE = 1;
+
 var
   LRunner: ITestRunner;
   LResults: IRunResults;
@@ -64,7 +68,10 @@ begin
     {$ENDIF}
   except
     on E: Exception do
+    begin
       System.Writeln(E.ClassName, ': ', E.Message);
+      System.ExitCode := EXIT_FAILURE;
+    end;
   end;
   {$ENDIF}
 end.

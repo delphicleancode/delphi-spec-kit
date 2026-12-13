@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<test-results name="FileCopyTests.exe" total="9" errors="0" failures="0" ignored="0" inconclusive="0" not-run="0" skipped="0" invalid="0" date="2026-12-13" time="01:03:08">
+  <culture-info current-culture="en" current-uiculture="en" />
+  <test-suite type="Assembly" name="FileCopyTests.exe" executed="true" result="Success" success="True" time="01:03:08" asserts="0">
+    <results>
+        <test-suite type="Namespace" name="FileCopy" executed="true" result="Success" success="True" time="0.206" asserts="0" >
+          <results>
+              <test-suite type="Fixture" name="TFileCopierServiceTest" executed="True" result="Success" success="True" time="0.206" >
+                <results>
+                  <test-case name="ListFiles_WithFiles_ReturnsAllSourceFiles" executed="True" result="Success" success="True" time="0.004" asserts="0" />
+                  <test-case name="ListFiles_EmptyDirectory_ReturnsEmptyArray" executed="True" result="Success" success="True" time="0.001" asserts="0" />
+                  <test-case name="ListFiles_NonExistentDirectory_RaisesException" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="CopyFiles_WithFiles_CopiesAllFiles" executed="True" result="Success" success="True" time="0.031" asserts="0" />
+                  <test-case name="CopyFiles_NonExistentSource_RaisesException" executed="True" result="Success" success="True" time="0.000" asserts="0" />
+                  <test-case name="CopyFiles_NonExistentDest_CreatesDirectory" executed="True" result="Success" success="True" time="0.005" asserts="0" />
+                  <test-case name="CopyFiles_WithCallback_ReportsProgress" executed="True" result="Success" success="True" time="0.034" asserts="0" />
+                  <test-case name="CopyFiles_EmptySource_ReturnsZero" executed="True" result="Success" success="True" time="0.003" asserts="0" />
+                  <test-case name="CopyFiles_ExistingFile_OverwritesDestination" executed="True" result="Success" success="True" time="0.016" asserts="0" />
+                </results>
+              </test-suite>
+          </results>
+        </test-suite>
+    </results>
+  </test-suite>
+</test-results>
