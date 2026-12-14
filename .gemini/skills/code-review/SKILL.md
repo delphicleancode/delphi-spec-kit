@@ -43,8 +43,8 @@ description: "Delphi code review checklist — quality, security, performance, S
 - [ ] PascalCase for all identifiers
 - [ ] Prefix `T` in classes, `I` in interfaces, `E` in exceptions
 - [ ] Prefix `F` in private fields, `A` in parameters, `L` in local variables
-- [ ] Units: `Projeto.Camada.Dominio.Funcionalidade.pas`
-- [ ] Components: 3-letter prefix (`btn`, `edt`, `lbl`, etc.)
+- [ ] Units: `Project.Layer.Domain.Feature.pas`
+- [ ] Components: standard prefix (`btn`, `edt`, `lbl`, etc.)
 
 ### Tests
 - [ ] Unit tests for new code
@@ -53,16 +53,16 @@ description: "Delphi code review checklist — quality, security, performance, S
 
 ### Documentation
 - [ ] XMLDoc for public methods and properties
-- [ ] Comments in Portuguese when necessary
+- [ ] Comments in English when necessary
 - [ ] Do not comment self-explanatory code
 
 ## Anti-Patterns to Flag
 
 ```pascal
-// ❌ Números mágicos
+// ❌ Magic numbers
 if ACustomer.Age > 18 then
 
-// ✅ Constantes nomeadas
+// ✅ Named constants
 const MINIMUM_AGE = 18;
 if ACustomer.Age > MINIMUM_AGE then
 
@@ -72,26 +72,26 @@ with AQuery do begin
   Open;
 end;
 
-// ✅ Referência explícita
+// ✅ Explicit reference
 AQuery.SQL.Text := '...';
 AQuery.Open;
 
-// ❌ Catch genérico
+// ❌ Generic catch
 except
   on E: Exception do ShowMessage(E.Message);
 
-// ✅ Exceptions específicas
+// ✅ Specific exceptions
 except
   on E: EFDDBEngineException do
-    raise EDatabaseException.Create('Falha: ' + E.Message);
+    raise EDatabaseException.Create('Failure: ' + E.Message);
 
-// ❌ Logic em OnClick
+// ❌ Logic in OnClick
 procedure TfrmMain.btnSaveClick(Sender: TObject);
 begin
-  // 50 linhas de logic de negócio aqui
+  // 50 lines of business logic
 end;
 
-// ✅ Delegar para Service
+// ✅ Delegate to a service
 procedure TfrmMain.btnSaveClick(Sender: TObject);
 begin
   FService.SaveCustomer(GetFormData);
@@ -101,7 +101,7 @@ end;
 function GetItems: TStringList;
 begin
   Result := TStringList.Create;
-  LoadItems(Result); // se LoadItems lançar exception, leak!
+  LoadItems(Result); // Leaks if LoadItems raises an exception
 end;
 
 // ✅ Seguro
@@ -120,17 +120,17 @@ end;
 ## Review Comments Guide
 
 ```
-🔴 BLOQUEANTE: Memory leak — objeto não liberado em caso de exception
-🔴 BLOQUEANTE: SQL injection — query usando concatenação de string
+🔴 BLOCKER — Object leaks on exception
+🔴 BLOCKER — Concatenated query risks SQL injection
 
-🟡 SUGESTÃO: Extrair método — este bloco tem 35 linhas
-🟡 SUGESTÃO: Usar interface em vez de classe concreta (DIP)
+🟡 SUGGESTION — Extract this 35-line block
+🟡 SUGGESTION — Depend on an interface
 
-🟢 NIT: Renomear variável 'S' para nome descritivo
+🟢 NIT — Give S a descriptive name
 🟢 NIT: Preferir guard clause a nesting
 
-❓ PERGUNTA: O que acontece se ACustomer for nil aqui?
-❓ PERGUNTA: Este objeto é liberado por quem?
+❓ QUESTION — What happens when ACustomer is nil?
+❓ QUESTION — Who owns this object?
 ```
 
 ## Specific SOLID Checklist

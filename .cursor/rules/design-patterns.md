@@ -62,7 +62,7 @@ end;
 ### Singleton
 
 ```pascal
-//Singleton thread-safe em Delphi
+//Thread-safe singleton in Delphi
 TAppConfig = class
 private
   class var FInstance: TAppConfig;
@@ -160,7 +160,7 @@ IPaymentGateway = interface
   procedure ProcessPayment(AAmount: Currency; const ACardToken: string);
 end;
 
-// Adapter fazendo a ponte
+// Bridge the contracts with an adapter
 TPaymentGatewayAdapter = class(TInterfacedObject, IPaymentGateway)
 private
   FOldGateway: TOldPaymentGateway;

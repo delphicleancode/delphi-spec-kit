@@ -26,18 +26,18 @@ Use these rules when working with threads and asynchronous tasks in Delphi.
 ## Update UI from Thread
 
 ```pascal
-{ Queue: não-bloqueante (PREFERIR) }
+{ Prefer nonblocking Queue }
 TThread.Queue(nil,
   procedure
   begin
-    lblStatus.Caption := 'Processando...';
+    lblStatus.Caption := 'Processing...';
   end);
 
-{ Synchronize: bloqueante (quando precisa do resultado) }
+{ Synchronize blocks until a result is available }
 TThread.Synchronize(nil,
   procedure
   begin
-    lblStatus.Caption := 'Processando...';
+    lblStatus.Caption := 'Processing...';
   end);
 ```
 
@@ -49,12 +49,12 @@ uses System.Threading;
 TTask.Run(
   procedure
   begin
-    { Código pesado em background }
+    { Expensive background operation }
     PerformWork;
     TThread.Queue(nil,
       procedure
       begin
-        lblResult.Caption := 'Concluído';
+        lblResult.Caption := 'Completed';
       end);
   end);
 ```
@@ -71,7 +71,7 @@ TTask.Run(
 | `TThreadedQueue<T>` | Thread-safe queue (Producer-Consumer) |
 
 ```pascal
-{ TCriticalSection — SEMPRE Leave no finally }
+{ Always call Leave in finally }
 FLock.Enter;
 try
   Inc(FSharedCounter);
@@ -79,20 +79,20 @@ finally
   FLock.Leave;
 end;
 
-{ TInterlocked — Operações atômicas simples }
+{ Simple atomic operations }
 TInterlocked.Increment(FProcessed);
 ```
 
-## Cancelamento
+## Cancellation
 
 ```pascal
-{ Via Terminated em TThread }
+{ Use Terminated in TThread }
 while not Terminated do
 begin
   DoWork;
 end;
 
-{ Via token customizado em TTask }
+{ Use a custom token in TTask }
 if AToken.IsCancelled then
   Exit;
 ```
@@ -106,11 +106,11 @@ if AToken.IsCancelled then
 - ❌ Ignore exceptions in threads (they are silent!)
 - ❌ Create excess threads (use TTask/Pool)
 - ❌ Locks nested in different order (deadlock!)
-- ❌ `TCriticalSection.Leave` fora de `finally`
+- ❌ `TCriticalSection.Leave` outside `finally`
 
 ## Debugging
 
 ```pascal
-{ Nomear threads para o IDE }
+{ Name threads for the IDE }
 TThread.NameThreadForDebugging('DataLoader');
 ```

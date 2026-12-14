@@ -68,7 +68,7 @@ begin
   end;
 end;
 
-//✅ BOM — guard clauses
+//✅ GOOD — guard clauses
 procedure ProcessOrder(AOrder: TOrder);
 begin
   if not Assigned(AOrder) then
@@ -108,7 +108,7 @@ finally
   LList.Free;
 end;
 
-//✅ Interfaces — reference counting automático
+//✅ Automatic interface reference counting
 var LService: IMyService;
 LService := TMyService.Create; //automatically released
 

@@ -10,7 +10,7 @@ Use these rules when developing with DelphiMVCFramework (DMVC).
 
 ## Controller
 
-- Herda de `TMVCController`
+- Inherits from `TMVCController`
 - Routes via attributes: `[MVCPath]`, `[MVCHTTPMethod]`
 - Return via `Render()` (automatic JSON)
 - Path parameters: `($id)` no attribute
@@ -30,7 +30,7 @@ end;
 
 ## Active Record
 
-- Herda de `TMVCActiveRecord`
+- Inherits from `TMVCActiveRecord`
 - Mapping via attributes: `[MVCTable]`, `[MVCTableField]`
 - CRUD: `.Insert`, `.Update`, `.Delete`
 - Consultation: `TMVCActiveRecord.SelectRQL<T>`
@@ -51,7 +51,7 @@ end;
 ```pascal
 Render(LObject);                  //200+ serialized JSON
 Render<T>(LList);                 //200 + array JSON
-Render201Created('/path/' + Id);  //201 Created com Location
+Render201Created('/path/' + Id);  //201 Created with Location
 Render(HTTP_STATUS.NotFound, ''); // 404
 ```
 

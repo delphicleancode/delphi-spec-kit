@@ -766,8 +766,8 @@ begin
 
   LLogger.Log('DEBUG', 'Starting connection');   // filtrado, not aparece
   LLogger.Log('INFO',  'Service started');     // filtrado
-  LLogger.Log('WARN',  'Attempt 2 of 3');    // aparece com timestamp
-  LLogger.Log('ERROR', 'Connection failed');    // aparece com timestamp
+  LLogger.Log('WARN',  'Attempt 2 of 3');    // Includes a timestamp
+  LLogger.Log('ERROR', 'Connection failed');    // Includes a timestamp
 end;
 
 procedure DemoBuilderPattern;

@@ -4,35 +4,35 @@
 
 ```
 src/
-├── Domain/           ← Entidades, Value Objects, Interfaces de repositório
+├── Domain/           ← Entities, value objects, repository interfaces
 │   ├── Customer/
-│   │   ├── MeuApp.Domain.Customer.Entity.pas
-│   │   └── MeuApp.Domain.Customer.Repository.Intf.pas
+│   │   ├── MyApp.Domain.Customer.Entity.pas
+│   │   └── MyApp.Domain.Customer.Repository.Intf.pas
 │   └── Order/
-│       ├── MeuApp.Domain.Order.Entity.pas
-│       └── MeuApp.Domain.Order.Repository.Intf.pas
+│       ├── MyApp.Domain.Order.Entity.pas
+│       └── MyApp.Domain.Order.Repository.Intf.pas
 │
 ├── Application/      ← Services, Use Cases, DTOs
 │   ├── Customer/
-│   │   ├── MeuApp.Application.Customer.Service.pas
-│   │   └── MeuApp.Application.Customer.Service.Intf.pas
+│   │   ├── MyApp.Application.Customer.Service.pas
+│   │   └── MyApp.Application.Customer.Service.Intf.pas
 │   └── Order/
-│       └── MeuApp.Application.Order.Service.pas
+│       └── MyApp.Application.Order.Service.pas
 │
-├── Infrastructure/   ← Implementações concretas, acesso a dados
+├── Infrastructure/   ← Concrete implementations and data access
 │   ├── Customer/
-│   │   └── MeuApp.Infra.Customer.Repository.pas
+│   │   └── MyApp.Infra.Customer.Repository.pas
 │   ├── Database/
-│   │   └── MeuApp.Infra.Database.Connection.pas
+│   │   └── MyApp.Infra.Database.Connection.pas
 │   └── Factory/
-│       └── MeuApp.Infra.Factory.pas
+│       └── MyApp.Infra.Factory.pas
 │
 └── Presentation/     ← Forms VCL/FMX, ViewModels
     ├── Customer/
-    │   ├── MeuApp.Presentation.Customer.List.pas
-    │   └── MeuApp.Presentation.Customer.Edit.pas
+    │   ├── MyApp.Presentation.Customer.List.pas
+    │   └── MyApp.Presentation.Customer.Edit.pas
     └── Main/
-        └── MeuApp.Presentation.Main.pas
+        └── MyApp.Presentation.Main.pas
 ```
 
 ## Dependency Rule
@@ -50,18 +50,18 @@ Presentation → Application → Domain ← Infrastructure
 
 ### Standard
 ```
-{Projeto}.{Camada}.{Domínio}.{Funcionalidade}.pas
+{Project}.{Layer}.{Domain}.{Feature}.pas
 ```
 
 ### Examples per Layer
 
 | Layer | Standard | Example |
 |--------|--------|---------|
-| Domain | `*.Domain.*.Entity.pas` | `MeuApp.Domain.Customer.Entity.pas` |
-| Domain | `*.Domain.*.Repository.Intf.pas` | `MeuApp.Domain.Customer.Repository.Intf.pas` |
-| Application | `*.Application.*.Service.pas` | `MeuApp.Application.Customer.Service.pas` |
-| Infrastructure | `*.Infra.*.Repository.pas` | `MeuApp.Infra.Customer.Repository.pas` |
-| Presentation | `*.Presentation.*.View.pas` | `MeuApp.Presentation.Customer.Edit.pas` |
+| Domain | `*.Domain.*.Entity.pas` | `MyApp.Domain.Customer.Entity.pas` |
+| Domain | `*.Domain.*.Repository.Intf.pas` | `MyApp.Domain.Customer.Repository.Intf.pas` |
+| Application | `*.Application.*.Service.pas` | `MyApp.Application.Customer.Service.pas` |
+| Infrastructure | `*.Infra.*.Repository.pas` | `MyApp.Infra.Customer.Repository.pas` |
+| Presentation | `*.Presentation.*.View.pas` | `MyApp.Presentation.Customer.Edit.pas` |
 
 ## Component Naming in Forms
 
@@ -82,24 +82,24 @@ Presentation → Application → Domain ← Infrastructure
 ## Unit Sections
 
 ```pascal
-unit NomeDaUnit;
+unit ExampleUnit;
 
-interface                    // Parte pública
+interface                    // Public section
 
-uses                         // Units necessárias (interface)
+uses                         // Interface dependencies
 
-type                         // Declarations de tipo
-  // 1. Enums e Records
+type                         // Type declarations
+  // 1. Enums and records
   // 2. Interfaces
-  // 3. Classes (public before de published)
+  // 3. Classes (public before published)
 
-const                        // Constantes públicas
+const                        // Public constants
 
-implementation               // Parte privada
+implementation               // Private section
 
-uses                         // Units só necessárias na implementaction
+uses                         // Implementation dependencies
 
-{ TMinhaClasse }             // Setions agrupadas por classe
+{ TMyClass }             // Group sections by class
 
 end.
 ```

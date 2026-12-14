@@ -33,14 +33,14 @@ Use these rules when creating new classes, services or repositories in Delphi.
 ## Repository Creation Pattern
 
 ```pascal
-// 1. Interface no Domain
+// 1. Interface in Domain
 ICustomerRepository = interface
   ['{GUID}']
   function FindById(AId: Integer): TCustomer;
   procedure Save(ACustomer: TCustomer);
 end;
 
-// 2. Implementaction no Infrastructure
+// 2. Implementation in Infrastructure
 TCustomerRepository = class(TInterfacedObject, ICustomerRepository)
   constructor Create(AConnection: TFDConnection);
 end;
@@ -49,13 +49,13 @@ end;
 ## Service Creation Pattern
 
 ```pascal
-// 1. Interface no Application
+// 1. Interface in Application
 ICustomerService = interface
   ['{GUID}']
   procedure CreateCustomer(const AName, ACpf: string);
 end;
 
-// 2. Implementaction com constructor injection
+// 2. Constructor injection
 TCustomerService = class(TInterfacedObject, ICustomerService)
   constructor Create(ARepository: ICustomerRepository);
 end;

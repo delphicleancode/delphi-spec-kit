@@ -32,7 +32,7 @@ Use this skill when working with Firebird database in Delphi projects via FireDA
 ### Minimum Configuration
 
 ```pascal
-unit MeuApp.Infra.Database.Connection;
+unit MyApp.Infra.Database.Connection;
 
 interface
 
@@ -46,17 +46,17 @@ uses
 
 type
   /// <summary>
-  ///   Factory de connection Firebird via FireDAC.
+  ///   Connection factory for Firebird via FireDAC.
   /// </summary>
   TFirebirdConnectionFactory = class
   public
     /// <summary>
-    ///   Cria e configura uma connection Firebird.
+    ///   Create and configure a Firebird connection.
     /// </summary>
-    /// <param name="ADatabasePath">Caminho completo do arquivo .fdb</param>
+    /// <param name="ADatabasePath">Full path to the .fdb file</param>
     /// <param name="AUserName">User (default: SYSDBA)</param>
-    /// <param name="APassword">Senha do banco</param>
-    /// <returns>Connection FireDAC configurada e aberta</returns>
+    /// <param name="APassword">Database password</param>
+    /// <returns>Open and configured FireDAC connection</returns>
     class function CreateConnection(
       const ADatabasePath: string;
       const AUserName: string = 'SYSDBA';
@@ -64,7 +64,7 @@ type
     ): TFDConnection;
 
     /// <summary>
-    ///   Cria uma connection via Embedded Server (sem fbserver).
+    ///   Connect to embedded Firebird.
     /// </summary>
     class function CreateEmbeddedConnection(
       const ADatabasePath: string
@@ -82,7 +82,7 @@ class function TFirebirdConnectionFactory.CreateConnection(
   const APassword: string): TFDConnection;
 begin
   if ADatabasePath.Trim.IsEmpty then
-    raise EArgumentException.Create('ADatabasePath não pode ser vazio');
+    raise EArgumentException.Create('ADatabasePath cannot be empty');
 
   Result := TFDConnection.Create(nil);
   try
@@ -91,18 +91,18 @@ begin
     Result.Params.UserName := AUserName;
     Result.Params.Password := APassword;
 
-    { Configurações recomendadas }
+    { Recommended settings }
     Result.Params.Values['CharacterSet'] := 'UTF8';
     Result.Params.Values['Protocol'] := 'TCPIP';     // Local: 'Local'
     Result.Params.Values['Server'] := 'localhost';
     Result.Params.Values['Port'] := '3050';
     Result.Params.Values['SQLDialect'] := '3';        // ALWAYS Dialect 3
-    Result.Params.Values['PageSize'] := '16384';      // 16KB recomendado
+    Result.Params.Values['PageSize'] := '16384';      // 16 KB recommended
 
-    { Opções do driver FireDAC }
-    Result.FormatOptions.StrsTrim2Len := True;         // Trim CHAR para VARCHAR
+    { FireDAC driver options }
+    Result.FormatOptions.StrsTrim2Len := True;         // Trim CHAR to VARCHAR
     Result.FetchOptions.Mode := fmAll;                 // Fetch completo
-    Result.ResourceOptions.AutoReconnect := True;      // Reconexão automática
+    Result.ResourceOptions.AutoReconnect := True;      // Automatic reconnection
     Result.TxOptions.Isolation := xiReadCommitted;     // Isolation default
 
     Result.Connected := True;
@@ -120,7 +120,7 @@ begin
     Result.DriverName := 'FB';
     Result.Params.Database := ADatabasePath;
 
-    { Embedded: sem servidor, sem user/password obrigatórios no FB3+ }
+    { Embedded Firebird 3+ runs without a separate server }
     Result.Params.Values['Protocol'] := 'Local';
     Result.Params.Values['CharacterSet'] := 'UTF8';
     Result.Params.Values['SQLDialect'] := '3';
@@ -145,13 +145,13 @@ var
 begin
   LDriverLink := TFDPhysFBDriverLink.Create(nil);
   try
-    { Apontar fbclient.dll customizado (32/64-bit) }
+    { Select a custom fbclient.dll (32/64-bit) }
     LDriverLink.VendorLib := 'C:\Firebird\fbclient.dll';
 
-    { Embedded: usar fbclient.dll local ao .exe }
+    { Use the local fbclient.dll for embedded access }
     // LDriverLink.VendorLib := ExtractFilePath(ParamStr(0)) + 'fbclient.dll';
   finally
-    { DriverLink geralmente vive por toda a aplicação — criar no DataModule }
+    { Keep DriverLink on the application DataModule }
   end;
 end;
 ```
@@ -159,12 +159,12 @@ end;
 ### Connection Pooling
 
 ```pascal
-{ No FDManager ou no Connection Definition }
+{ Set on FDManager or the connection definition }
 FDManager.ConnectionDefs.AddConnectionDef;
 with FDManager.ConnectionDefs.ConnectionDefByName('FB_POOL') do
 begin
   DriverID := 'FB';
-  Database := 'C:\Data\MeuBanco.fdb';
+  Database := 'C:\Data\SampleDB.fdb';
   UserName := 'SYSDBA';
   Password := 'masterkey';
   Params.Values['CharacterSet'] := 'UTF8';
@@ -199,7 +199,7 @@ end;
 | `DOUBLE PRECISION`| `ftFloat` / `AsFloat` | Ponto flutuante |
 | `DATE` | `ftDate` / `AsDateTime` | Date only (Dialect 3) |
 | `TIME` | `ftTime` / `AsDateTime` | Just in time |
-| `TIMESTAMP` | `ftDateTime` / `AsDateTime` | Data + Hora |
+| `TIMESTAMP` | `ftDateTime` / `AsDateTime` | Date and time |
 | `BOOLEAN` (FB3+) | `ftBoolean` / `AsBoolean` | `TRUE`/`FALSE` native |
 | `BLOB SUB_TYPE TEXT` | `ftMemo` / `AsString` | Texto grande (CLOB) |
 | `BLOB SUB_TYPE 0` | `ftBlob` / `AsBytes` | Binary data |
@@ -209,10 +209,10 @@ end;
 ### Create Generator
 
 ```sql
-/* Generator clássico (todas as versões) */
+/* Classic generator */
 CREATE GENERATOR GEN_CUSTOMER_ID;
 
-/* Sequence (Firebird 3+, mais moderno) */
+/* Sequence (Firebird 3+) */
 CREATE SEQUENCE SEQ_CUSTOMER_ID;
 ```
 
@@ -220,7 +220,7 @@ CREATE SEQUENCE SEQ_CUSTOMER_ID;
 
 ```pascal
 /// <summary>
-///   Obtém o próximo valor de um generator Firebird.
+///   Read the next Firebird generator value.
 /// </summary>
 function GetNextGeneratorValue(
   AConnection: TFDConnection;
@@ -240,7 +240,7 @@ begin
 end;
 
 /// <summary>
-///   Alternativa moderna com NEXT VALUE FOR (Firebird 3+).
+///   Use NEXT VALUE FOR on Firebird 3+.
 /// </summary>
 function GetNextSequenceValue(
   AConnection: TFDConnection;
@@ -263,14 +263,14 @@ end;
 ### IDENTITY Columns (Firebird 3+)
 
 ```sql
-/* Auto-increment nativo — dispensa generator manual */
+/* Native auto-increment without a manual generator */
 CREATE TABLE customers (
   id INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
   name VARCHAR(100) NOT NULL
 );
 
-/* Para pegar o ID gerado após INSERT: */
-INSERT INTO customers (name) VALUES ('João') RETURNING id;
+/* Retrieve the generated ID after INSERT */
+INSERT INTO customers (name) VALUES ('John') RETURNING id;
 ```
 
 ### RETURNING in Delphi (get ID after Insert)
@@ -289,7 +289,7 @@ begin
     LQuery.ParamByName('name').AsString := ACustomer.Name;
     LQuery.ParamByName('cpf').AsString := ACustomer.Cpf;
     LQuery.ParamByName('email').AsString := ACustomer.Email;
-    LQuery.Open; { Open, não ExecSQL — pois RETURNING retorna dados }
+    LQuery.Open; { Use Open to fetch returned rows }
     ACustomer.Id := LQuery.Fields[0].AsInteger;
   finally
     LQuery.Free;
@@ -318,7 +318,7 @@ BEGIN
       WHERE status = :P_STATUS
       INTO :O_ID, :O_NAME, :O_CPF, :O_STATUS
   DO
-    SUSPEND;  /* Retorna cada linha (como um cursor) */
+    SUSPEND;  /* Return each row like a cursor */
 END
 ```
 
@@ -353,7 +353,7 @@ LQuery.ExecSQL;
 ## Execute Block (Anonymous SQL with PSQL)
 
 ```sql
-/* Útil para lotes e scripts sem criar procedure permanente */
+/* Execute a batch without creating a permanent procedure */
 EXECUTE BLOCK (P_LIMIT INTEGER = :P_LIMIT)
 RETURNS (O_NAME VARCHAR(100), O_TOTAL INTEGER)
 AS
@@ -370,7 +370,7 @@ END
 ## Domains (Reusable Types)
 
 ```sql
-/* Domínios centralizam validações e tipos no schema */
+/* Domains centralize schema validation and types */
 CREATE DOMAIN DM_ID        AS INTEGER NOT NULL;
 CREATE DOMAIN DM_NAME      AS VARCHAR(100) NOT NULL;
 CREATE DOMAIN DM_CPF       AS VARCHAR(14);
@@ -378,7 +378,7 @@ CREATE DOMAIN DM_EMAIL     AS VARCHAR(150);
 CREATE DOMAIN DM_MONEY     AS NUMERIC(15, 2) DEFAULT 0;
 CREATE DOMAIN DM_STATUS    AS SMALLINT DEFAULT 0 CHECK (VALUE IN (0, 1, 2));
 CREATE DOMAIN DM_BOOLEAN   AS SMALLINT DEFAULT 0 CHECK (VALUE IN (0, 1)); /* Firebird 2.5 */
-/* Firebird 3+: usar BOOLEAN nativo em vez de DM_BOOLEAN */
+/* Use native BOOLEAN on Firebird 3+ */
 
 CREATE TABLE customers (
   id     DM_ID,
@@ -393,7 +393,7 @@ CREATE TABLE customers (
 ##Triggers
 
 ```sql
-/* Trigger para auto-increment com Generator */
+/* Generator-based auto-increment trigger */
 CREATE OR ALTER TRIGGER TRG_CUSTOMER_BI FOR customers
   ACTIVE BEFORE INSERT POSITION 0
 AS
@@ -402,7 +402,7 @@ BEGIN
     NEW.id = GEN_ID(GEN_CUSTOMER_ID, 1);
 END
 
-/* Trigger de auditoria */
+/* Audit trigger */
 CREATE OR ALTER TRIGGER TRG_CUSTOMER_AU FOR customers
   ACTIVE AFTER UPDATE POSITION 0
 AS
@@ -426,7 +426,7 @@ END
 
 ```pascal
 /// <summary>
-///   Executa operaction dentro de transaction explícita.
+///   Run inside an explicit transaction.
 /// </summary>
 procedure ExecuteInTransaction(AConnection: TFDConnection; AProc: TProc);
 begin
@@ -440,7 +440,7 @@ begin
   end;
 end;
 
-{ Uso }
+{ Usage }
 ExecuteInTransaction(FConnection,
   procedure
   begin
@@ -460,11 +460,11 @@ begin
   LTransaction := TFDTransaction.Create(nil);
   try
     LTransaction.Connection := FConnection;
-    LTransaction.Options.Isolation := xiSnapshot; { Leitura consistente }
+    LTransaction.Options.Isolation := xiSnapshot; { Consistent snapshot }
     LTransaction.Options.ReadOnly := True;
     LTransaction.StartTransaction;
     try
-      { Queries de relatório aqui — snapshot imutável }
+      { Report queries use an immutable snapshot }
       LTransaction.Commit;
     except
       LTransaction.Rollback;
@@ -479,7 +479,7 @@ end;
 ## Event Alerter (Bank Events)
 
 ```sql
-/* No Firebird: */
+/* In Firebird: */
 CREATE OR ALTER TRIGGER TRG_ORDER_NOTIFY FOR orders
   ACTIVE AFTER INSERT POSITION 0
 AS
@@ -489,7 +489,7 @@ END
 ```
 
 ```pascal
-{ No Delphi: escutar eventos do banco }
+{ Listen for database events in Delphi }
 uses
   FireDAC.Phys.FB; // TFDPhysFBEventAlerter
 
@@ -500,11 +500,11 @@ begin
   try
     LAlerter.Connection := FConnection;
     LAlerter.Names.Text := 'NEW_ORDER';
-    LAlerter.Options.Timeout := 0;  { Sem timeout — espera indefinidamente }
+    LAlerter.Options.Timeout := 0;  { Wait indefinitely }
     LAlerter.OnAlert := HandleNewOrderEvent;
     LAlerter.Active := True;
   finally
-    { Manter vivo enquanto a aplicação rodar — liberação no Destroy }
+    { Keep alive until application shutdown and release in Destroy }
   end;
 end;
 
@@ -631,7 +631,7 @@ SET TERM ;^
 
 ```pascal
 /// <summary>
-///   Controle de versão de schema via tabela de migrations.
+///   Track schema versions in a migration table.
 /// </summary>
 procedure EnsureMigrationTable(AConnection: TFDConnection);
 begin
@@ -640,8 +640,8 @@ begin
     'WHERE RDB$RELATION_NAME = ''SCHEMA_MIGRATIONS'') ' +
     '/* Alternativa segura: */'
   );
-  { No Firebird, CREATE TABLE IF NOT EXISTS não existe nativamente.
-    Verificar via metadata: }
+  { Firebird lacks native CREATE TABLE IF NOT EXISTS.
+    Check metadata: }
   if not TableExists(AConnection, 'SCHEMA_MIGRATIONS') then
     AConnection.ExecSQL(
       'CREATE TABLE SCHEMA_MIGRATIONS (' +
@@ -675,65 +675,65 @@ end;
 
 ```bash
 # Backup
-gbak -b -v -user SYSDBA -password masterkey localhost:C:\Data\MeuBanco.fdb C:\Backup\MeuBanco.fbk
+gbak -b -v -user SYSDBA -password masterkey localhost:C:\Data\SampleDB.fdb C:\Backup\SampleDB.fbk
 
 # Restore
-gbak -c -v -page_size 16384 -user SYSDBA -password masterkey C:\Backup\MeuBanco.fbk localhost:C:\Data\MeuBanco_Restored.fdb
+gbak -c -v -page_size 16384 -user SYSDBA -password masterkey C:\Backup\SampleDB.fbk localhost:C:\Data\SampleDB_Restored.fdb
 
-# Backup via Services API (sem caminho local)
-gbak -b -se localhost:service_mgr C:\Data\MeuBanco.fdb C:\Backup\MeuBanco.fbk -user SYSDBA -password masterkey
+# Backup via Services API (without a local path)
+gbak -b -se localhost:service_mgr C:\Data\SampleDB.fdb C:\Backup\SampleDB.fbk -user SYSDBA -password masterkey
 ```
 
 ## Firebird Anti-Patterns to Avoid
 
 ```pascal
-// ❌ Dialect 1 — ambiguidade com DATE
+// ❌ Dialect 1 has ambiguous DATE semantics
 Result.Params.Values['SQLDialect'] := '1';
 
 // ✅ Dialect 3 — ALWAYS
 Result.Params.Values['SQLDialect'] := '3';
 
-// ❌ Concatenar SQL — SQL Injection
+// ❌ Concatenate SQL — SQL Injection
 LQuery.SQL.Text := 'SELECT * FROM customers WHERE name = ''' + AName + '''';
 
-// ✅ Parâmetros parametrizados
+// ✅ Bind SQL parameters
 LQuery.SQL.Text := 'SELECT * FROM customers WHERE name = :name';
 LQuery.ParamByName('name').AsString := AName;
 
-// ❌ Ignorar CharacterSet — problemas com acentos
+// ❌ Missing CharacterSet risks corrupting accents
 Result.DriverName := 'FB';
 Result.Params.Database := APath;
-Result.Connected := True;  // Sem CharacterSet!
+Result.Connected := True;  // Missing CharacterSet
 
-// ✅ Sempre definir CharacterSet
+// ✅ Always set CharacterSet
 Result.Params.Values['CharacterSet'] := 'UTF8';
 
-// ❌ ExecSQL com RETURNING — not returns nada!
+// ❌ ExecSQL discards returned rows
 LQuery.SQL.Text := 'INSERT INTO ... RETURNING id';
 LQuery.ExecSQL;  // id PERDIDO!
 
-// ✅ Open com RETURNING — returns o resultset
+// ✅ Read the result set with Open
 LQuery.SQL.Text := 'INSERT INTO ... RETURNING id';
-LQuery.Open;  // id disponível em Fields[0]
+LQuery.Open;  // ID available in Fields[0]
 ACustomer.Id := LQuery.Fields[0].AsInteger;
 
-// ❌ Criar banco sem Page Size adequado
-CREATE DATABASE '...' PAGE_SIZE 4096;  // Muito pequeno para tabelas grandes
+// ❌ Undersized database pages
+CREATE DATABASE '...' PAGE_SIZE 4096;  // Too small for large tables
 
-// ✅ Page Size otimizado
+// ✅ Optimized page size
 CREATE DATABASE '...' PAGE_SIZE 16384 DEFAULT CHARACTER SET UTF8;
 
-// ❌ Not tratar deadlocks
-LQuery.ExecSQL;  // pode dar deadlock em concorrência
+// ❌ Ignoring deadlocks
+LQuery.ExecSQL;  // Possible deadlock under contention
 
-// ✅ Tratar deadlocks com retry
+// ✅ Handle deadlocks with bounded retries
 try
   LQuery.ExecSQL;
 except
   on E: EFDDBEngineException do
   begin
     if E.Kind = ekRecordLocked then
-      raise EConflictException.Create('Registro bloqueado por outra transação')
+      raise EConflictException.Create('Record locked by another transaction')
     else
       raise;
   end;
@@ -743,7 +743,7 @@ end;
 ## Packages (Firebird 3+)
 
 ```sql
-/* Packages agrupam procedures e functions relacionadas */
+/* Packages group related procedures and functions */
 
 /* Header (interface) */
 CREATE OR ALTER PACKAGE PKG_CUSTOMER
@@ -812,11 +812,11 @@ procedure TCustomerRepositoryFirebirdTest.Setup;
 begin
   FTestDbPath := TPath.Combine(TPath.GetTempPath, 'test_' + TGUID.NewGuid.ToString + '.fdb');
 
-  { Configurar driver embedded }
+  { Configure the embedded driver }
   FDriverLink := TFDPhysFBDriverLink.Create(nil);
-  FDriverLink.VendorLib := 'fbclient.dll'; { Embedded no path da aplicação }
+  FDriverLink.VendorLib := 'fbclient.dll'; { Embedded client in the application directory }
 
-  { Criar banco de teste }
+  { Create a test database }
   FConnection := TFDConnection.Create(nil);
   FConnection.DriverName := 'FB';
   FConnection.Params.Database := FTestDbPath;
@@ -824,10 +824,10 @@ begin
   FConnection.Params.Password := 'masterkey';
   FConnection.Params.Values['Protocol'] := 'Local';
   FConnection.Params.Values['CharacterSet'] := 'UTF8';
-  FConnection.Params.Values['CreateDatabase'] := 'Yes';  { Cria o .fdb automaticamente }
+  FConnection.Params.Values['CreateDatabase'] := 'Yes';  { Create the database automatically }
   FConnection.Connected := True;
 
-  { Criar schema de teste }
+  { Create a test schema }
   FConnection.ExecSQL('CREATE TABLE customers (id INTEGER PRIMARY KEY, name VARCHAR(100))');
   FConnection.ExecSQL('CREATE GENERATOR GEN_CUSTOMER_ID');
 
@@ -840,7 +840,7 @@ begin
   FConnection.Free;
   FDriverLink.Free;
 
-  { Limpar banco temporário }
+  { Remove temporary database }
   if TFile.Exists(FTestDbPath) then
     TFile.Delete(FTestDbPath);
 end;

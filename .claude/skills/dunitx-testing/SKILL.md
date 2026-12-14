@@ -18,32 +18,32 @@ Use this skill when creating or organizing unit tests in Delphi projects.
 
 ```
 tests/
-├── MeuApp.Tests.dpr                 ← Projeto de testes
+├── MyApp.Tests.dpr                 ← Test project
 ├── Domain/
-│   ├── MeuApp.Tests.Customer.Entity.pas
-│   └── MeuApp.Tests.Order.Entity.pas
+│   ├── MyApp.Tests.Customer.Entity.pas
+│   └── MyApp.Tests.Order.Entity.pas
 ├── Application/
-│   ├── MeuApp.Tests.Customer.Service.pas
-│   └── MeuApp.Tests.Order.Service.pas
+│   ├── MyApp.Tests.Customer.Service.pas
+│   └── MyApp.Tests.Order.Service.pas
 ├── Infrastructure/
-│   └── MeuApp.Tests.Customer.Repository.pas
+│   └── MyApp.Tests.Customer.Repository.pas
 └── Helpers/
-    ├── MeuApp.Tests.Helpers.Database.pas
-    └── MeuApp.Tests.Helpers.Mocks.pas
+    ├── MyApp.Tests.Helpers.Database.pas
+    └── MyApp.Tests.Helpers.Mocks.pas
 ```
 
 ## Basic Test Fixture
 
 ```pascal
-unit MeuApp.Tests.Customer.Service;
+unit MyApp.Tests.Customer.Service;
 
 interface
 
 uses
   DUnitX.TestFramework,
-  MeuApp.Domain.Customer.Entity,
-  MeuApp.Domain.Customer.Repository.Intf,
-  MeuApp.Application.Customer.Service;
+  MyApp.Domain.Customer.Entity,
+  MyApp.Domain.Customer.Repository.Intf,
+  MyApp.Application.Customer.Service;
 
 type
   [TestFixture]
@@ -99,7 +99,7 @@ begin
   Assert.WillNotRaiseAny(
     procedure
     begin
-      FService.CreateCustomer('João Silva', '12345678901', 'joao@email.com');
+      FService.CreateCustomer('John Silva', '12345678901', 'joao@email.com');
     end
   );
 end;
@@ -119,7 +119,7 @@ end;
 [Test]
 procedure TCustomerServiceTest.CreateCustomer_WithDuplicateCpf_ShouldRaiseException;
 begin
-  FService.CreateCustomer('João', '12345678901', 'joao@email.com');
+  FService.CreateCustomer('John', '12345678901', 'joao@email.com');
 
   Assert.WillRaise(
     procedure
@@ -135,12 +135,12 @@ procedure TCustomerServiceTest.GetById_WithExistingId_ShouldReturnCustomer;
 var
   LCustomer: TCustomer;
 begin
-  FService.CreateCustomer('João', '12345678901', 'joao@email.com');
+  FService.CreateCustomer('John', '12345678901', 'joao@email.com');
 
   LCustomer := FService.GetById(1);
   try
     Assert.IsNotNull(LCustomer);
-    Assert.AreEqual('João', LCustomer.Name);
+    Assert.AreEqual('John', LCustomer.Name);
   finally
     LCustomer.Free;
   end;
@@ -167,15 +167,15 @@ end.
 ## Mock Repository (in memory)
 
 ```pascal
-unit MeuApp.Tests.Helpers.Mocks;
+unit MyApp.Tests.Helpers.Mocks;
 
 interface
 
 uses
   System.SysUtils,
   System.Generics.Collections,
-  MeuApp.Domain.Customer.Entity,
-  MeuApp.Domain.Customer.Repository.Intf;
+  MyApp.Domain.Customer.Entity,
+  MyApp.Domain.Customer.Repository.Intf;
 
 type
   TMemoryCustomerRepository = class(TInterfacedObject, ICustomerRepository)
@@ -238,7 +238,7 @@ MethodName_Scenario_ExpectedBehavior
 ```pascal
 //equality
 Assert.AreEqual(Expected, Actual);
-Assert.AreEqual('João', LCustomer.Name);
+Assert.AreEqual('John', LCustomer.Name);
 
 //Nullity
 Assert.IsNotNull(LCustomer);
@@ -252,7 +252,7 @@ Assert.IsFalse(LOrder.IsCancelled);
 Assert.WillRaise(AnonProc, EValidationException);
 Assert.WillNotRaiseAny(AnonProc);
 
-// Contagem
+// Count
 Assert.AreEqual(3, LList.Count);
 ```
 

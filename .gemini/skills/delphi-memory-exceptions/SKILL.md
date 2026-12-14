@@ -4,7 +4,7 @@ description: Good memory management practices, memory leak prevention and except
 
 # 🧠 Memory and Exceptions Management in Delphi
 
-## Contexto
+## Context
 
 Delphi has **manual memory management** for class instances (not derived from interfaces) and uses **ARC (Automatic Reference Counting)** only for interfaces (`IInterface`), Strings, Dynamic Arrays and anonymous types. Poor exception handling and forgetting to release memory result in chronic **Memory Leaks**, catastrophic production failures and systemic instability.
 
@@ -43,7 +43,7 @@ end;
 **Anti-Pattern (DO NOT USE):**
 Code between `Create` and `try` may generate an exception, leaking the newly created object.
 ```pascal
-  // ERRADO - vazamento em potencial!
+  // Incorrect, potential leak
   LList := TStringList.Create;
   LList.Add('Item 1');
   try
@@ -62,7 +62,7 @@ begin
   try
     LReader := TStreamReader.Create(LStream);
     try
-      // lógicas com ambos
+      // Use both dependencies
     finally
       LReader.Free;
     end;
@@ -75,15 +75,15 @@ end;
 ### 3. Avoid Creating Objects for Single Passage
 If an API takes a class parameter, declare an interface or instantiate it before the method with `try..finally`. Never pass an inline `.Create` to a parameter in a method if you do not have an absolute guarantee that the consuming function will free the memory.
 
-### 4. Garbage Collection via Intefaces
+### 4. Interface reference counting
 For Dependency Injection, Repository/Service Patterns or Temporary Functional Classes, use inheritance from `TInterfacedObject` linked to a `Interface`.
 Delphi will kill the instance when the reference counter reaches zero.
 ```pascal
 var
   LService: ICustomerService;
 begin
-  // Sem try..finally e sem chamadas de .Free.
-  // Memória é varrida ao sair do escopo desta procedure.
+  // No manual Free call needed
+  // Managed locals are finalized on scope exit.
   LService := TCustomerService.Create; 
   LService.ProcessDailyBatch;
 end;
@@ -101,13 +101,13 @@ Never "Swallow" an exception without logical justification.
 try
   PerformDatabaseCommit;
 except
-  // Captura ESPECÍFICA de banco de data
+  // Handle a specific database exception
   on E: EFDDBEngineException do
   begin
-    Logger.Error('Falha no banco de dados [Cód: %d]: %s', [E.ErrorCode, E.Message]);
-    raise EDatabaseConnectionException.Create('Serviço temporariamente indisponível.');
+    Logger.Error('Database failure [Code: %d]: %s', [E.ErrorCode, E.Message]);
+    raise EDatabaseConnectionException.Create('Service temporarily unavailable.');
   end;
-  // Captura ESPECÍFICA de validation
+  // Handle a specific validation exception
   on E: EValidationException do
   begin
     ShowWarning(E.Message);
@@ -121,7 +121,7 @@ This blinds the application trace (hides `AccessViolations` and `Out of Memory`)
 try
   ProcessData;
 except
-  // Errado! Esconde qualquer erro do desenvolvedor durante debug!
+  // Incorrect, hides errors during debugging
 end;
 ```
 
@@ -130,7 +130,7 @@ Do not use `raise Exception.Create(str)`. Declare cohesive exceptions to enable 
 
 ```pascal
 type
-  // Domínio / Essência das Regras
+  // Domain rules
   EBusinessRuleException = class(Exception);
   ECustomerLimitReachedException = class(EBusinessRuleException);
   
@@ -149,7 +149,7 @@ except
   on E: Exception do
   begin
     Logger.LogError('Critical failure', E);
-    raise; // REPROJETA a exception original com a mesma stack-trace
+    raise; // Rethrow with the original stack trace
   end;
 end;
 ```

@@ -1,6 +1,6 @@
 ﻿# GitHub Copilot — Instructions for Delphi Projects
 
-## Contexto
+## Context
 
 This is a **Delphi (Object Pascal)** project that follows SOLID principles, clean code and the Object Pascal Style Guide. See `AGENTS.md` in the project root for the complete convention reference.
 
@@ -24,35 +24,35 @@ This is a **Delphi (Object Pascal)** project that follows SOLID principles, clea
 ### Unit Sections
 Order unit sections according to:
 ```
-unit Nome;
+unit Example;
 
 interface
 
 uses
   { RTL units },
-  { Units do projeto };
+  { Project units };
 
 type
-  { Enums e Records }
+  { Enums and records }
   { Interfaces }
   { Classes }
 
 implementation
 
 uses
-  { Units adicionais só necessárias na implementação };
+  { Implementation-only units };
 
-{ Implementações }
+{ Implementations }
 
 end.
 ```
 
 ### Variable Declaration
 ```pascal
-// Preferir inline var quando disponível (Delphi 10.3+)
-var LCustomer := TCustomer.Create('João');
+// Prefer inline variables when available (Delphi 10.3+)
+var LName := 'John';
 
-// Ou declaraction explícita com prefixo L
+// Or declare locals explicitly with the L prefix
 var
   LCustomer: TCustomer;
   LCount: Integer;
@@ -73,7 +73,7 @@ var
 ## Documentation
 
 - Generate **XMLDoc** for public methods and properties
-- Comments in **Portuguese** for Brazilian projects
+- Write comments and XMLDoc in **English**
 - Do not comment self-explanatory code
 
 ## Design Patterns
@@ -99,7 +99,7 @@ When creating new features, follow the layered architecture:
 
 ### Horse
 - Controller: class with `class procedure RegisterRoutes`
-- Handler: `class procedure Nome(AReq: THorseRequest; ARes: THorseResponse; ANext: TProc)`
+- Handler: `class procedure Handle(AReq: THorseRequest; ARes: THorseResponse; ANext: TProc)`
 - Middleware: `THorse.Use(Jhonson)`, `THorse.Use(CORS)`, `THorse.Use(HandleException)`
 - Routes: kebab-case, plural — `/api/customers`, `/api/order-items`
 - Always delegate to Services — never access data in the controller
@@ -148,7 +148,7 @@ When creating new features, follow the layered architecture:
 - **UPSERT:** `INSERT ... ON CONFLICT (col) DO UPDATE SET ...` — native to PostgreSQL.
 - **JSONB:** Use for semi-structured data. Cast in SQL with `::jsonb`. Indexable with GIN.
 - **ENUM Types:** `CREATE TYPE status AS ENUM (...)` mapped to Pascal enum via string constants.
-- **Functions:** Return value or table — `SELECT * FROM fn_nome(...)`. Procedures (PG 11+): `CALL sp_nome(...)`.
+- **Functions:** Return value or table — `SELECT * FROM fn_name(...)`. Procedures (PG 11+): `CALL sp_name(...)`.
 - **Metadata:** Use `information_schema.tables` / `information_schema.columns` (not `RDB$`).
 - **Anti-patterns:** ❌ `SERIAL` (use `IDENTITY`), ❌ `SELECT *` in large tables, ❌ N+1 queries, ❌ JSON as TEXT (use `JSONB`).
 
@@ -159,7 +159,7 @@ When creating new features, follow the layered architecture:
 - **UPSERT:** `INSERT ... ON DUPLICATE KEY UPDATE name = VALUES(name)` — native to MySQL.
 - **JSON:** Native `JSON` type (MySQL 5.7+). `->>`/`JSON_EXTRACT` operators. Index via Generated Column.
 - **Engine:** `InnoDB` ALWAYS (never MyISAM). Need FK and transactions.
-- **Procedures:** `CALL sp_nome(...)`. Functions: `SELECT fn_nome(...)`. `SIGNAL SQLSTATE` for errors.
+- **Procedures:** `CALL sp_name(...)`. Functions: `SELECT fn_name(...)`. `SIGNAL SQLSTATE` for errors.
 - **Anti-patterns:** ❌ `utf8` (use `utf8mb4`), ❌ `RETURNING` (use `LAST_INSERT_ID()`), ❌ MyISAM, ❌ N+1 queries.
 
 ### Intraweb Framework
@@ -179,7 +179,7 @@ When creating new features, follow the layered architecture:
 - **Thread-Safety:** `TCriticalSection` (Enter/Leave in `finally`), `TMonitor`, `TInterlocked` (atomic operations), `TThreadList<T>`, `TMultiReadExclusiveWriteSynchronizer` (cache).
 - **Producer-Consumer:** `TThreadedQueue<T>` with `PushItem`/`PopItem`.
 - **Cancellation:** Check `Terminated` in `TThread` loops, or use custom cancellation token.
-- **Debugging:** `TThread.NameThreadForDebugging('NomeDaThread')` to facilitate identification in the IDE.
+- **Debugging:** `TThread.NameThreadForDebugging('WorkerName')` to facilitate identification in the IDE.
 - **Anti-patterns:** ❌ `Sleep()` in the main thread, ❌ `FreeOnTerminate + WaitFor`, ❌ Shared variables without lock, ❌ Unhandled exceptions in threads (they are silent).
 
 ---
@@ -210,4 +210,58 @@ When creating new features, follow the layered architecture:
 
 > Full strategy: `docs/ai-ignore-strategy.md`. Patterns enforced via `.gitignore`, `.cursorignore` and `.vscode/settings.json`.
 
+## Optional Delphi workflow
 
+Delphi Spec-Kit — An opinionated ecosystem of rules, skills and specifications for AI-assisted Delphi development.
+
+Work under specs/FEATURE using templates in .specify. Preserve the constitution and link each acceptance ID through plan, tasks and verification.
+
+Use these aliases as prompt labels when requested. Follow the corresponding instructions below. Write project artifacts in English.
+
+### /delphi.constitution
+
+Inspect project files for compiler targets, packages and database drivers. Compare them to .specify/constitution.md and record project-specific exceptions with reasons. Preserve the universal rules.
+
+**Example** — Require Win32 support and fake repositories for a VCL customer editor.
+
+### /delphi.specify
+
+Use spec-template.md. Give each behavior a stable AC number, trigger and observable result. Include failures, exclusions and unresolved choices. Keep implementation details in the plan.
+
+**Example** — AC-01 requires an empty name to fail before persistence.
+
+### /delphi.clarify
+
+Compare each AC to existing behavior. Ask only about consequential missing decisions. Record answers and affected IDs in spec.md. Leave unanswered criteria pending.
+
+**Example** — Decide whether whitespace-only names count as empty.
+
+### /delphi.plan
+
+Use plan-template.md. Map each AC to a unit and interface, dependencies, ownership, transaction scope and failure handling. Flag UI thread boundaries and migrations.
+
+**Example** — Inject ICustomerRepository into TCustomerService and keep validation outside the form.
+
+### /delphi.tasks
+
+Use tasks-template.md. Assign each task an ID, prerequisite, AC, target unit and observable check. Place a failing DUnitX case before the corresponding production change.
+
+**Example** — T01 adds Save_BlankName_RejectsInput before T02 implements validation.
+
+### /delphi.analyze
+
+Use checklist-template.md. Join AC IDs to tasks, tests and plan contracts. Report missing links, circular uses, conflicting requirements and stale tasks by location. Leave blocked tasks open.
+
+**Example** — Flag AC-01 if Save has no rejection test.
+
+### /delphi.implement
+
+Select the next unblocked task. Capture a failing behavioral test, implement the smallest change and rerun the fixture. Record the changed units and test results before advancing.
+
+**Example** — Trim AName and reject a blank value before calling Save.
+
+### /delphi.verify
+
+Use verification-template.md. Rebuild from source, run DUnitX and compare executed XML cases with every AC. Check manual UI criteria separately. Report failures and missing evidence.
+
+**Example** — Check that the fake repository received zero writes on rejection.

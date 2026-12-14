@@ -41,7 +41,7 @@ Use this skill when working with MySQL or MariaDB databases in Delphi projects v
 ### Minimum Configuration
 
 ```pascal
-unit MeuApp.Infra.Database.MySQL.Connection;
+unit MyApp.Infra.Database.MySQL.Connection;
 
 interface
 
@@ -54,7 +54,7 @@ uses
 
 type
   /// <summary>
-  ///   Factory de connection MySQL via FireDAC.
+  ///   Connection factory for MySQL via FireDAC.
   /// </summary>
   TMySQLConnectionFactory = class
   public
@@ -77,7 +77,7 @@ class function TMySQLConnectionFactory.CreateConnection(
   APort: Integer): TFDConnection;
 begin
   if ADatabase.Trim.IsEmpty then
-    raise EArgumentException.Create('ADatabase não pode ser vazio');
+    raise EArgumentException.Create('ADatabase cannot be empty');
 
   Result := TFDConnection.Create(nil);
   try
@@ -88,10 +88,10 @@ begin
     Result.Params.UserName := AUserName;
     Result.Params.Password := APassword;
 
-    { Configurações recomendadas }
+    { Recommended settings }
     Result.Params.Values['CharacterSet'] := 'utf8mb4';  // ALWAYS utf8mb4 (suporta emoji/4-byte)
 
-    { Opções do driver FireDAC }
+    { FireDAC driver options }
     Result.FormatOptions.StrsTrim2Len := True;
     Result.FetchOptions.Mode := fmAll;
     Result.ResourceOptions.AutoReconnect := True;
@@ -117,12 +117,12 @@ var
 begin
   LDriverLink := TFDPhysMySQLDriverLink.Create(nil);
   try
-    { Para MySQL 8.x: libmysql.dll }
+    { For MySQL 8.x use libmysql.dll }
     LDriverLink.VendorLib := 'C:\MySQL\lib\libmysql.dll';
-    { Para MariaDB: libmariadb.dll }
+    { For MariaDB use libmariadb.dll }
     // LDriverLink.VendorLib := 'C:\MariaDB\lib\libmariadb.dll';
   finally
-    { DriverLink vive por toda a aplicação — criar no DataModule }
+    { Keep DriverLink on the application DataModule }
   end;
 end;
 ```
@@ -139,9 +139,9 @@ begin
   DriverID := 'MySQL';
   Params.Values['Server'] := 'localhost';
   Params.Values['Port'] := '3306';
-  Params.Values['Database'] := 'meubanco';
+  Params.Values['Database'] := 'sampledb';
   Params.Values['User_Name'] := 'root';
-  Params.Values['Password'] := 'senha';
+  Params.Values['Password'] := 'password';
   Params.Values['CharacterSet'] := 'utf8mb4';
   Params.Values['Pooled'] := 'True';
   Params.Values['POOL_MaximumItems'] := '50';
@@ -175,7 +175,7 @@ Result.Params.Values['SSL_key'] := '/path/to/client-key.pem';
 | `DATE` | `ftDate` / `AsDateTime` | Date only |
 | `TIME` | `ftTime` / `AsDateTime` | Just in time |
 | `DATETIME` | `ftDateTime` / `AsDateTime` | Date + Time (without timezone) |
-| `TIMESTAMP` | `ftDateTime` / `AsDateTime` | Data + Hora (auto-update, UTC) |
+| `TIMESTAMP` | `ftDateTime` / `AsDateTime` | Date and time (auto-update, UTC) |
 | `BOOLEAN` / `BOOL` | `ftBoolean` / `AsBoolean` | Alias ​​for `TINYINT(1)` |
 | `JSON` | `ftMemo` / `AsString` | Native JSON (MySQL 5.7+) |
 | `BLOB` | `ftBlob` / `AsBytes` | Binary data |
@@ -200,8 +200,8 @@ CREATE TABLE customers (
 
 ```pascal
 /// <summary>
-///   Insere customer e obtém o id gerado pelo AUTO_INCREMENT.
-///   MySQL NÃO suporta RETURNING — usar LAST_INSERT_ID().
+///   Insert a customer and retrieve the auto-increment ID.
+///   Retrieve the generated ID with LAST_INSERT_ID().
 /// </summary>
 procedure TMySQLCustomerRepository.Insert(ACustomer: TCustomer);
 var
@@ -211,7 +211,7 @@ begin
   try
     LQuery.Connection := FConnection;
 
-    { Método 1: Duas queries (mais seguro e portável) }
+    { Two portable queries }
     LQuery.SQL.Text :=
       'INSERT INTO customers (name, cpf, email, status) ' +
       'VALUES (:name, :cpf, :email, :status)';
@@ -226,7 +226,7 @@ begin
     LQuery.Open;
     ACustomer.Id := LQuery.FieldByName('new_id').AsInteger;
 
-    { Método 2: Via propriedade FireDAC (mais direto) }
+    { Use the FireDAC property }
     // ACustomer.Id := FConnection.GetLastAutoGenValue('');
   finally
     LQuery.Free;
@@ -239,7 +239,7 @@ end;
 ## UPSERT — INSERT ... ON DUPLICATE KEY UPDATE
 
 ```sql
--- Inserir ou atualizar se a PK/UNIQUE já existir
+-- Upsert on primary or unique key
 INSERT INTO customers (cpf, name, email, status)
 VALUES (:cpf, :name, :email, :status)
 ON DUPLICATE KEY UPDATE
@@ -247,7 +247,7 @@ ON DUPLICATE KEY UPDATE
   email = VALUES(email),
   status = VALUES(status);
 
--- MySQL 8.0.19+: Alias com AS
+-- MySQL 8.0.19+ supports AS aliases
 INSERT INTO customers (cpf, name, email, status)
 VALUES (:cpf, :name, :email, :status) AS new_data
 ON DUPLICATE KEY UPDATE
@@ -277,7 +277,7 @@ begin
     LQuery.ParamByName('status').AsSmallInt := Ord(ACustomer.Status);
     LQuery.ExecSQL;
 
-    { Obter ID (seja insert ou update) }
+    { Retrieve the ID after insert or update }
     LQuery.SQL.Text := 'SELECT LAST_INSERT_ID() AS new_id';
     LQuery.Open;
     ACustomer.Id := LQuery.FieldByName('new_id').AsInteger;
@@ -292,29 +292,29 @@ end;
 ### Storage and Query
 
 ```sql
--- Tabela com coluna JSON
+-- Table with JSON
 CREATE TABLE customer_settings (
   customer_id  INT NOT NULL REFERENCES customers(id),
   settings     JSON NOT NULL,
   PRIMARY KEY (customer_id)
 );
 
--- Inserir JSON
+-- Insert JSON
 INSERT INTO customer_settings (customer_id, settings)
 VALUES (1, '{"theme": "dark", "language": "pt-BR", "notifications": true}');
 
--- Consultar campo específico (operador ->>)
+-- Read a field with ->>
 SELECT JSON_UNQUOTE(JSON_EXTRACT(settings, '$.theme')) AS theme
 FROM customer_settings WHERE customer_id = 1;
 
--- Sintaxe curta com ->>
+-- Short ->> syntax
 SELECT settings->>'$.theme' AS theme FROM customer_settings WHERE customer_id = 1;
 
--- Filtrar por valor JSON
+-- Filter by a JSON value
 SELECT * FROM customer_settings
 WHERE JSON_CONTAINS(settings, '"dark"', '$.theme');
 
--- Índice virtual para busca em JSON (Generated Column + Index)
+-- Generated column and index for JSON
 ALTER TABLE customer_settings
   ADD COLUMN theme VARCHAR(50) GENERATED ALWAYS AS (settings->>'$.theme') VIRTUAL,
   ADD INDEX idx_theme (theme);
@@ -323,7 +323,7 @@ ALTER TABLE customer_settings
 **In Delphi:**
 
 ```pascal
-{ Inserir JSON }
+{ Insert JSON }
 LQuery.SQL.Text :=
   'INSERT INTO customer_settings (customer_id, settings) ' +
   'VALUES (:customer_id, :settings)';
@@ -331,7 +331,7 @@ LQuery.ParamByName('customer_id').AsInteger := ACustomerId;
 LQuery.ParamByName('settings').AsString := AJsonString;
 LQuery.ExecSQL;
 
-{ Ler campo JSON }
+{ Read field JSON }
 LQuery.SQL.Text :=
   'SELECT settings->>''$.theme'' AS theme ' +
   'FROM customer_settings WHERE customer_id = :id';
@@ -343,16 +343,16 @@ LTheme := LQuery.FieldByName('theme').AsString;
 ## Full-Text Search (InnoDB)
 
 ```sql
--- Índice FULLTEXT (InnoDB, MyISAM)
+-- FULLTEXT index for InnoDB or MyISAM
 ALTER TABLE products ADD FULLTEXT INDEX ft_product_search (name, description);
 
--- Busca Natural Language
+-- Natural language search
 SELECT *, MATCH(name, description) AGAINST('camisa azul' IN NATURAL LANGUAGE MODE) AS relevance
 FROM products
 WHERE MATCH(name, description) AGAINST('camisa azul' IN NATURAL LANGUAGE MODE)
 ORDER BY relevance DESC;
 
--- Busca Boolean Mode (mais controle)
+-- Boolean mode search
 SELECT * FROM products
 WHERE MATCH(name, description) AGAINST('+camisa +azul -infantil' IN BOOLEAN MODE);
 ```
@@ -371,7 +371,7 @@ BEGIN
 END //
 DELIMITER ;
 
--- Function escalar
+-- Scalar function
 DELIMITER //
 CREATE FUNCTION fn_customer_full_name(p_id INT) RETURNS VARCHAR(200)
   READS SQL DATA
@@ -394,7 +394,7 @@ LQuery.SQL.Text := 'CALL sp_deactivate_customer(:p_id)';
 LQuery.ParamByName('p_id').AsInteger := ACustomerId;
 LQuery.ExecSQL;
 
-{ Function escalar }
+{ Scalar function }
 LQuery.SQL.Text := 'SELECT fn_customer_full_name(:p_id) AS full_name';
 LQuery.ParamByName('p_id').AsInteger := ACustomerId;
 LQuery.Open;
@@ -406,7 +406,7 @@ LFullName := LQuery.FieldByName('full_name').AsString;
 ## ENUM and SET
 
 ```sql
--- ENUM: valor único de uma lista
+-- ENUM selects one value
 CREATE TABLE orders (
   id        INT AUTO_INCREMENT PRIMARY KEY,
   status    ENUM('pending', 'processing', 'shipped', 'delivered', 'cancelled')
@@ -414,14 +414,14 @@ CREATE TABLE orders (
   priority  ENUM('low', 'medium', 'high') NOT NULL DEFAULT 'medium'
 );
 
--- SET: múltiplos valores de uma lista
+-- SET supports multiple values
 CREATE TABLE products (
   id      INT AUTO_INCREMENT PRIMARY KEY,
   name    VARCHAR(100),
   tags    SET('new', 'sale', 'featured', 'limited') NOT NULL DEFAULT ''
 );
 
--- Inserir SET
+-- Insert SET
 INSERT INTO products (name, tags) VALUES ('Camisa', 'new,featured');
 ```
 
@@ -436,10 +436,10 @@ const
     'pending', 'processing', 'shipped', 'delivered', 'cancelled'
   );
 
-{ Ler do banco }
+{ Read from database }
 LOrder.Status := StringToOrderStatus(LQuery.FieldByName('status').AsString);
 
-{ Gravar no banco }
+{ Write to database }
 LQuery.ParamByName('status').AsString := ORDER_STATUS_NAMES[AOrder.Status];
 ```
 
@@ -448,7 +448,7 @@ LQuery.ParamByName('status').AsString := ORDER_STATUS_NAMES[AOrder.Status];
 ```sql
 DELIMITER //
 
--- Trigger BEFORE INSERT para validação
+-- BEFORE INSERT validation
 CREATE TRIGGER trg_customer_before_insert BEFORE INSERT ON customers
 FOR EACH ROW
 BEGIN
@@ -459,7 +459,7 @@ BEGIN
   END IF;
 END //
 
--- Trigger BEFORE UPDATE para atualizar timestamp
+-- BEFORE UPDATE timestamp
 CREATE TRIGGER trg_customer_before_update BEFORE UPDATE ON customers
 FOR EACH ROW
 BEGIN
@@ -613,7 +613,7 @@ DELIMITER ;
 
 ```pascal
 /// <summary>
-///   Verifica se uma tabela existe no MySQL.
+///   Check for a MySQL table.
 /// </summary>
 function TableExists(AConnection: TFDConnection;
   const ATableName: string): Boolean;
@@ -635,7 +635,7 @@ begin
 end;
 
 /// <summary>
-///   Verifica se uma coluna existe em uma tabela.
+///   Check for a column.
 /// </summary>
 function ColumnExists(AConnection: TFDConnection;
   const ATableName, AColumnName: string): Boolean;
@@ -668,22 +668,22 @@ except
       ekUKViolated:
         raise EDuplicateException.Create('Registro duplicado: ' + E.Message);
       ekFKViolated:
-        raise EDependencyException.Create('Violação de FK: ' + E.Message);
+        raise EDependencyException.Create('Foreign key violation: ' + E.Message);
       ekRecordLocked:
         raise EConflictException.Create('Registro bloqueado — deadlock');
       ekServerGone:
-        raise EConnectionLostException.Create('Conexão com MySQL perdida');
+        raise EConnectionLostException.Create('MySQL connection lost');
     else
       raise;
     end;
   end;
 end;
 
-{ Verificar código de erro MySQL específico }
+{ Check the MySQL error code }
 except
   on E: EFDDBEngineException do
   begin
-    { Códigos de erro MySQL comuns: }
+    { Common MySQL error codes }
     { 1062 = ER_DUP_ENTRY (duplicate key) }
     { 1451 = ER_ROW_IS_REFERENCED_2 (FK restrict) }
     { 1452 = ER_NO_REFERENCED_ROW_2 (FK no parent) }
@@ -692,7 +692,7 @@ except
     { 2006 = CR_SERVER_GONE_ERROR }
     { 2013 = CR_SERVER_LOST }
     if E.Errors[0].ErrorCode = 1062 then
-      raise EDuplicateException.Create('Valor duplicado')
+      raise EDuplicateException.Create('Duplicate value')
     else
       raise;
   end;
@@ -735,7 +735,7 @@ FROM (
 ## UUID as Primary Key
 
 ```sql
--- Gerar UUID no MySQL
+-- Generate a UUID in MySQL
 CREATE TABLE sessions (
   id        CHAR(36) NOT NULL DEFAULT (UUID()) PRIMARY KEY,
   user_id   INT NOT NULL,
@@ -743,8 +743,8 @@ CREATE TABLE sessions (
   INDEX idx_session_user (user_id)
 ) ENGINE=InnoDB;
 
--- MySQL 8.0+: UUID() como DEFAULT
--- MySQL < 8.0: gerar no Delphi e enviar como parâmetro
+-- MySQL 8.0+: UUID() as DEFAULT
+-- Before MySQL 8 generate in Delphi and bind as a parameter
 ```
 
 **In Delphi:**
@@ -753,14 +753,14 @@ CREATE TABLE sessions (
 uses
   System.SysUtils;
 
-{ Gerar UUID no Delphi para MySQL < 8.0 }
+{ Generate UUIDs in Delphi for older MySQL versions }
 LQuery.ParamByName('id').AsString := TGUID.NewGuid.ToString;
 ```
 
 ## Partitioning
 
 ```sql
--- Particionamento por RANGE
+-- Range partitioning
 CREATE TABLE orders (
   id          INT AUTO_INCREMENT,
   customer_id INT NOT NULL,
@@ -799,41 +799,41 @@ PARTITION BY RANGE (YEAR(order_date)) (
 ## MySQL Anti-Patterns to Avoid
 
 ```pascal
-// ❌ Concatenar SQL
+// ❌ Concatenate SQL
 LQuery.SQL.Text := 'SELECT * FROM customers WHERE name = ''' + AName + '''';
 
-// ✅ Parâmetros parametrizados
+// ✅ Bind SQL parameters
 LQuery.SQL.Text := 'SELECT * FROM customers WHERE name = :name';
 LQuery.ParamByName('name').AsString := AName;
 
-// ❌ Usar utf8 (3 bytes, not suporta emoji)
+// ❌ Three-byte utf8 cannot encode emoji
 Result.Params.Values['CharacterSet'] := 'utf8';
 
-// ✅ Usar utf8mb4 (4 bytes, suporte completo)
+// ✅ Use utf8mb4 for four-byte characters
 Result.Params.Values['CharacterSet'] := 'utf8mb4';
 
-// ❌ Tentar usar RETURNING (not existe no MySQL!)
+// ❌ MySQL lacks INSERT RETURNING
 LQuery.SQL.Text := 'INSERT INTO ... RETURNING id';
 
-// ✅ Usar LAST_INSERT_ID()
+// ✅ Use LAST_INSERT_ID()
 LQuery.ExecSQL;
 LQuery.SQL.Text := 'SELECT LAST_INSERT_ID()';
 LQuery.Open;
 
-// ❌ Usar MyISAM para tabelas novas
+// ❌ MyISAM on new tables
 CREATE TABLE t (...) ENGINE=MyISAM;
 
-// ✅ Usar InnoDB sempre
+// ✅ Use InnoDB
 CREATE TABLE t (...) ENGINE=InnoDB;
 
-// ❌ SELECT * sem LIMIT
+// ❌ SELECT * without LIMIT
 LQuery.SQL.Text := 'SELECT * FROM orders';
 
-// ✅ LIMIT para paginaction
+// ✅ Paginate with LIMIT
 LQuery.SQL.Text := 'SELECT id, customer_id, total FROM orders LIMIT :limit OFFSET :offset';
 
-// ❌ Ignorar índices em colunas de WHERE/JOIN
-// ✅ Criar índices para colunas usadas em filtros
+// ❌ Missing WHERE or JOIN indexes
+// ✅ Index filtered columns
 ```
 
 ## MySQL Checklist

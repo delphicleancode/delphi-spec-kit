@@ -12,8 +12,8 @@ See `AGENTS.md` in the project root for the complete reference.
 
 - **PascalCase** for identifiers, lowercase reserved words
 - Mandatory prefixes: `T` (classes), `I` (interfaces), `E` (exceptions), `F` (fields), `A` (parameters), `L` (local variables)
-- Units: `NomeProjeto.Camada.Dominio.Funcionalidade.pas`
-- Components in forms: 3-letter prefix (`btn`, `edt`, `lbl`, `cmb`, etc.)
+- Units: `Project.Layer.Domain.Feature.pas`
+- Components in forms: standard prefix (`btn`, `edt`, `lbl`, `cmb`, etc.)
 
 ## SOLID Principles
 
@@ -70,4 +70,3 @@ Consult specific skills for each framework:
 - **TDD (DUnitX):** `.gemini/skills/tdd-dunitx/SKILL.md` — Test-Driven Development, Mocks, DUnitX
 - **Clean Code:** `.gemini/skills/clean-code/SKILL.md` — Pragmatic clean code standards
 - **Code Review:** `.gemini/skills/code-review/SKILL.md` — Code review checklist
-

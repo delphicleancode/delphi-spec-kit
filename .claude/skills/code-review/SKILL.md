@@ -43,8 +43,8 @@ description: "Delphi code review checklist — quality, security, performance, S
 - [ ] PascalCase for all identifiers
 - [ ] Prefix `T` in classes, `I` in interfaces, `E` in exceptions
 - [ ] Prefix `F` in private fields, `A` in parameters, `L` in local variables
-- [ ] Units: `Projeto.Camada.Dominio.Funcionalidade.pas`
-- [ ] Components: 3-letter prefix (`btn`, `edt`, `lbl`, etc.)
+- [ ] Units: `Project.Layer.Domain.Feature.pas`
+- [ ] Components: standard prefix (`btn`, `edt`, `lbl`, etc.)
 
 ### Tests
 - [ ] Unit tests for new code
@@ -53,7 +53,7 @@ description: "Delphi code review checklist — quality, security, performance, S
 
 ### Documentation
 - [ ] XMLDoc for public methods and properties
-- [ ] Comments in Portuguese when necessary
+- [ ] Comments in English when necessary
 - [ ] Do not comment self-explanatory code
 
 ## Anti-Patterns to Flag
@@ -83,7 +83,7 @@ except
 //✅ Specific exceptions
 except
   on E: EFDDBEngineException do
-    raise EDatabaseException.Create('Falha: ' + E.Message);
+    raise EDatabaseException.Create('Failure: ' + E.Message);
 
 //❌ Logic in OnClick
 procedure TfrmMain.btnSaveClick(Sender: TObject);
@@ -120,17 +120,17 @@ end;
 ## Review Comments Guide
 
 ```
-🔴 BLOQUEANTE: Memory leak — objeto não liberado em caso de exception
-🔴 BLOQUEANTE: SQL injection — query usando concatenação de string
+🔴 BLOCKER — Object leaks on exception
+🔴 BLOCKER — Concatenated query risks SQL injection
 
-🟡 SUGESTÃO: Extrair método — este bloco tem 35 linhas
-🟡 SUGESTÃO: Usar interface em vez de classe concreta (DIP)
+🟡 SUGGESTION — Extract this 35-line block
+🟡 SUGGESTION — Depend on an interface
 
-🟢 NIT: Renomear variável 'S' para nome descritivo
+🟢 NIT — Give S a descriptive name
 🟢 NIT: Preferir guard clause a nesting
 
-❓ PERGUNTA: O que acontece se ACustomer for nil aqui?
-❓ PERGUNTA: Este objeto é liberado por quem?
+❓ QUESTION — What happens when ACustomer is nil?
+❓ QUESTION — Who owns this object?
 ```
 
 ## Specific SOLID Checklist

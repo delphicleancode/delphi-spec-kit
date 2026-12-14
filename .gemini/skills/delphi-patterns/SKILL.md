@@ -20,17 +20,17 @@ Use this skill when the user requests the creation of classes, services, reposit
 ### Repository Interface
 
 ```pascal
-unit MeuApp.Domain.Customer.Repository.Intf;
+unit MyApp.Domain.Customer.Repository.Intf;
 
 interface
 
 uses
   System.Generics.Collections,
-  MeuApp.Domain.Customer.Entity;
+  MyApp.Domain.Customer.Entity;
 
 type
   /// <summary>
-  ///   Interface para operations de leitura de customers.
+  ///   Read customer records.
   /// </summary>
   ICustomerReadRepository = interface
     ['{A1B2C3D4-E5F6-7890-ABCD-EF1234567890}']
@@ -40,7 +40,7 @@ type
   end;
 
   /// <summary>
-  ///   Interface para operations de escrita de customers.
+  ///   Write customer records.
   /// </summary>
   ICustomerWriteRepository = interface
     ['{B2C3D4E5-F6A7-8901-BCDE-F12345678901}']
@@ -50,7 +50,7 @@ type
   end;
 
   /// <summary>
-  ///   Interface completa de repository combinando leitura e escrita.
+  ///   Combine read and write contracts.
   /// </summary>
   ICustomerRepository = interface(ICustomerReadRepository)
     ['{C3D4E5F6-A7B8-9012-CDEF-123456789012}']
@@ -67,7 +67,7 @@ end.
 ### Implementation with FireDAC
 
 ```pascal
-unit MeuApp.Infra.Customer.Repository;
+unit MyApp.Infra.Customer.Repository;
 
 interface
 
@@ -75,8 +75,8 @@ uses
   System.SysUtils,
   System.Generics.Collections,
   FireDAC.Comp.Client,
-  MeuApp.Domain.Customer.Entity,
-  MeuApp.Domain.Customer.Repository.Intf;
+  MyApp.Domain.Customer.Entity,
+  MyApp.Domain.Customer.Repository.Intf;
 
 type
   TCustomerRepository = class(TInterfacedObject, ICustomerRepository)
@@ -128,7 +128,7 @@ begin
   end;
 end;
 
-// ... demais métodos seguem o mesmo default
+// Other methods follow the same pattern
 ```
 
 ## Service Pattern
@@ -136,12 +136,12 @@ end;
 ### Service Interface
 
 ```pascal
-unit MeuApp.Application.Customer.Service.Intf;
+unit MyApp.Application.Customer.Service.Intf;
 
 interface
 
 uses
-  MeuApp.Domain.Customer.Entity;
+  MyApp.Domain.Customer.Entity;
 
 type
   ICustomerService = interface
@@ -160,19 +160,19 @@ end.
 ### Service Implementation
 
 ```pascal
-unit MeuApp.Application.Customer.Service;
+unit MyApp.Application.Customer.Service;
 
 interface
 
 uses
   System.SysUtils,
-  MeuApp.Domain.Customer.Entity,
-  MeuApp.Domain.Customer.Repository.Intf,
-  MeuApp.Application.Customer.Service.Intf;
+  MyApp.Domain.Customer.Entity,
+  MyApp.Domain.Customer.Repository.Intf,
+  MyApp.Application.Customer.Service.Intf;
 
 type
   /// <summary>
-  ///   Service de customers com validation e orquestraction de dependências.
+  ///   Validate customer data and coordinate dependencies.
   /// </summary>
   TCustomerService = class(TInterfacedObject, ICustomerService)
   private
@@ -234,24 +234,24 @@ begin
     raise EValidationException.CreateFmt('CPF must have %d digits', [CPF_LENGTH]);
 end;
 
-// ... demais métodos
+// Other methods
 ```
 
 ## Factory Pattern
 
 ```pascal
-unit MeuApp.Infra.Factory;
+unit MyApp.Infra.Factory;
 
 interface
 
 uses
   FireDAC.Comp.Client,
-  MeuApp.Domain.Customer.Repository.Intf,
-  MeuApp.Application.Customer.Service.Intf;
+  MyApp.Domain.Customer.Repository.Intf,
+  MyApp.Application.Customer.Service.Intf;
 
 type
   /// <summary>
-  ///   Factory para criar instâncias de services e repositories.
+  ///   Create services and repositories.
   /// </summary>
   TServiceFactory = class
   public
@@ -262,8 +262,8 @@ type
 implementation
 
 uses
-  MeuApp.Infra.Customer.Repository,
-  MeuApp.Application.Customer.Service;
+  MyApp.Infra.Customer.Repository,
+  MyApp.Application.Customer.Service;
 
 class function TServiceFactory.CreateCustomerRepository(AConnection: TFDConnection): ICustomerRepository;
 begin
@@ -282,13 +282,13 @@ end;
 ## Strategy Pattern
 
 ```pascal
-unit MeuApp.Domain.Tax.Strategy;
+unit MyApp.Domain.Tax.Strategy;
 
 interface
 
 type
   /// <summary>
-  ///   Interface para estratégias de cálculo de imposto.
+  ///   Define tax calculation strategies.
   /// </summary>
   ITaxCalculator = interface
     ['{E5F6A7B8-C9D0-1234-EF01-345678901234}']

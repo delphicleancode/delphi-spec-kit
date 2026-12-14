@@ -6,13 +6,13 @@ alwaysApply: true
 
 # Delphi Conventions — Claude Rules
 
-## Nomenclatura
+## Naming conventions
 
 - **PascalCase** for all identifiers
 - Reserved words in **lowercase** (`begin`, `end`, `if`, `nil`, `string`)
 - Prefixes: `T` (classes), `I` (interfaces), `E` (exceptions), `F` (private fields), `A` (parameters), `L` (local variables)
-- Units: `Projeto.Camada.Dominio.Funcionalidade.pas`
-- Components: 3-letter prefix (`btn`, `edt`, `lbl`, `cmb`, `pnl`, `qry`, `ds`)
+- Units: `Project.Layer.Domain.Feature.pas`
+- Components: standard prefix (`btn`, `edt`, `lbl`, `cmb`, `pnl`, `qry`, `ds`)
 
 ## Formatting
 
@@ -24,20 +24,20 @@ alwaysApply: true
 ## Unit Mandatory Sections
 
 ```pascal
-unit Nome;
+unit Example;
 interface
 uses { ... };
 type { Enums → Interfaces → Classes }
 implementation
 uses { imports extras };
-{ Implementação agrupada por classe }
+{ Group implementations by class }
 end.
 ```
 
 ## Documentation
 
 - XMLDoc for public methods and properties
-- Comments in Portuguese for Brazilian projects
+- Comments in English
 - Do not comment self-explanatory code
 
 ## Memory Management

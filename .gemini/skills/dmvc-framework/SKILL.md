@@ -25,29 +25,29 @@ DelphiMVCFramework is the most complete MVC framework for Delphi, created by Dan
 
 ```
 src/
-├── MeuApp.dpr                          ← Projeto principal
-├── MeuApp.WebModule.pas                ← WebModule com engine DMVC
+├── MyApp.dpr                          ← Main project
+├── MyApp.WebModule.pas                ← WebModule with DMVC engine
 ├── Controllers/
-│   ├── MeuApp.Controller.Customer.pas
-│   ├── MeuApp.Controller.Product.pas
-│   └── MeuApp.Controller.Base.pas
+│   ├── MyApp.Controller.Customer.pas
+│   ├── MyApp.Controller.Product.pas
+│   └── MyApp.Controller.Base.pas
 ├── Models/
-│   ├── MeuApp.Model.Customer.pas       ← Active Record
-│   ├── MeuApp.Model.Product.pas
-│   └── MeuApp.Model.Base.pas
+│   ├── MyApp.Model.Customer.pas       ← Active Record
+│   ├── MyApp.Model.Product.pas
+│   └── MyApp.Model.Base.pas
 ├── Services/
-│   └── MeuApp.Service.Customer.pas
+│   └── MyApp.Service.Customer.pas
 ├── Middleware/
-│   ├── MeuApp.Middleware.Auth.pas
-│   └── MeuApp.Middleware.CORS.pas
+│   ├── MyApp.Middleware.Auth.pas
+│   └── MyApp.Middleware.CORS.pas
 └── Config/
-    └── MeuApp.Config.pas
+    └── MyApp.Config.pas
 ```
 
 ## WebModule (Bootstrap)
 
 ```pascal
-unit MeuApp.WebModule;
+unit MyApp.WebModule;
 
 interface
 
@@ -72,8 +72,8 @@ uses
   MVCFramework.Middleware.CORS,
   MVCFramework.Middleware.JWT,
   MVCFramework.Middleware.StaticFiles,
-  MeuApp.Controller.Customer,
-  MeuApp.Controller.Product;
+  MyApp.Controller.Customer,
+  MyApp.Controller.Product;
 
 procedure TAppWebModule.WebModuleCreate(Sender: TObject);
 begin
@@ -103,7 +103,7 @@ end;
 ## Controller Pattern
 
 ```pascal
-unit MeuApp.Controller.Customer;
+unit MyApp.Controller.Customer;
 
 interface
 
@@ -147,7 +147,7 @@ implementation
 uses
   System.SysUtils,
   MVCFramework.ActiveRecord,
-  MeuApp.Model.Customer;
+  MyApp.Model.Customer;
 
 procedure TCustomerController.GetAll;
 var
@@ -228,7 +228,7 @@ end;
 ## Active Record (Model)
 
 ```pascal
-unit MeuApp.Model.Customer;
+unit MyApp.Model.Customer;
 
 interface
 
@@ -278,12 +278,12 @@ end.
 uses
   MVCFramework.Middleware.JWT;
 
-// No WebModule:
+// In the WebModule:
 FMVCEngine.AddMiddleware(
   TMVCJWTAuthenticationMiddleware.Create(
     TAuthHandler.Create,   // implementa IMVCAuthenticationHandler
     'my-secret-key',
-    '/api/login',          // rota pública de login
+    '/api/login',          // Public login route
     [TJWTCheckableClaim.ExpirationTime]
   )
 );
@@ -292,8 +292,8 @@ FMVCEngine.AddMiddleware(
 ## RQL (Resource Query Language)
 
 ```pascal
-// Filtrar via query string (DMVC interpreta RQL automaticamente)
-// GET /api/customers?$filter=contains(name,'João')&$orderby=name&$top=10
+// Filter by query string using automatic RQL evaluation
+// GET /api/customers?$filter=contains(name,'John')&$orderby=name&$top=10
 
 LCustomers := TMVCActiveRecord.SelectRQL<TCustomer>(
   Context.Request.QueryStringParam('$filter'),

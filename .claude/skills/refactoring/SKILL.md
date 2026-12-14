@@ -50,8 +50,8 @@ begin
   //Generates report lines
   LLines := TStringList.Create;
   try
-    LLines.Add('NOTA FISCAL');
-    LLines.Add(Format('Cliente: %s', [AOrder.Customer.Name]));
+    LLines.Add('TAX INVOICE');
+    LLines.Add(Format('Customer: %s', [AOrder.Customer.Name]));
     for LItem in AOrder.Items do
       LLines.Add(Format('  %s x%d = R$%.2f',
         [LItem.Product.Name, LItem.Quantity, LItem.UnitPrice * LItem.Quantity]));
@@ -97,8 +97,8 @@ var
 begin
   LLines := TStringList.Create;
   try
-    LLines.Add('NOTA FISCAL');
-    LLines.Add(Format('Cliente: %s', [AOrder.Customer.Name]));
+    LLines.Add('TAX INVOICE');
+    LLines.Add(Format('Customer: %s', [AOrder.Customer.Name]));
     for LItem in AOrder.Items do
       LLines.Add(Format('  %s x%d = R$%.2f',
         [LItem.Product.Name, LItem.Quantity, LItem.UnitPrice * LItem.Quantity]));
@@ -228,16 +228,16 @@ end;
 function TBankService.Withdraw(AAccount: TAccount; AAmount: Currency): Boolean;
 begin
   if not Assigned(AAccount) then
-    raise EArgumentNilException.Create('Conta não pode ser nula');
+    raise EArgumentNilException.Create('Account cannot be nil');
   if not AAccount.IsActive then
     raise EBusinessRuleException.Create('Conta inativa');
   if AAmount <= 0 then
-    raise EValidationException.Create('Valor do saque deve ser positivo');
+    raise EValidationException.Create('Withdrawal must be positive');
   if AAccount.Balance < AAmount then
     raise EInsufficientFundsException.CreateFmt(
-      'Saldo insuficiente. Disponível: R$%.2f', [AAccount.Balance]);
+      'Insufficient balance. Available: R$%.2f', [AAccount.Balance]);
   if AAccount.IsBlocked then
-    raise EBusinessRuleException.Create('Conta bloqueada');
+    raise EBusinessRuleException.Create('Account locked');
 
   AAccount.Balance := AAccount.Balance - AAmount;
   FRepository.Save(AAccount);
@@ -467,7 +467,7 @@ public
   constructor Create(ARepository: IOrderRepository; AEmailSender: IEmailSender);
 end;
 
-//3. Em testes, injete fakes
+//3. Inject fakes in tests
 TFakeEmailSender = class(TInterfacedObject, IEmailSender)
   FSentMessages: TStringList;
   procedure Send(const ATo, ASubject, ABody: string);
@@ -526,12 +526,12 @@ end;
 ## 🔄 Secure Refactoring Process
 
 ```
-1. ENTENDER  → Leia e compreenda o código atual
-2. TESTAR    → Escreva/execute testes que cobrem o comportamento atual
-3. PEQUENO   → Faça uma refatoração por vez (não tudo de uma vez)
-4. TESTAR    → Execute os testes novamente — devem continuar passando
-5. COMMIT    → Commit atômico por refatoração (mensagem: "refactor: extract CalculateTax")
-6. REPETIR   → Próxima refatoração
+1. UNDERSTAND — Read the current code
+2. TEST — Capture existing behavior
+3. CHANGE — Apply one refactoring at a time
+4. VERIFY    → Rerun tests and confirm they still pass
+5. COMMIT — Keep each refactoring atomic
+6. REPEAT — Select the next refactoring
 ```
 
 ## ✅ Final Checklist

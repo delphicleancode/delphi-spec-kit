@@ -36,22 +36,22 @@ var
   LItem: TOrderItem;
   LLines: TStringList;
 begin
-  // Calcula subtotal
+  // Calculate subtotal
   LSubtotal := 0;
   for LItem in AOrder.Items do
     LSubtotal += LItem.UnitPrice * LItem.Quantity;
 
-  // Calcula imposto
+  // Calculate tax
   if AOrder.IsExempt then LTax := 0
   else LTax := LSubtotal * 0.12;
 
   LTotal := LSubtotal + LTax;
 
-  // Gera linhas do relatório
+  // Generate report rows
   LLines := TStringList.Create;
   try
-    LLines.Add('NOTA FISCAL');
-    LLines.Add(Format('Cliente: %s', [AOrder.Customer.Name]));
+    LLines.Add('TAX INVOICE');
+    LLines.Add(Format('Customer: %s', [AOrder.Customer.Name]));
     for LItem in AOrder.Items do
       LLines.Add(Format('  %s x%d = R$%.2f',
         [LItem.Product.Name, LItem.Quantity, LItem.UnitPrice * LItem.Quantity]));
@@ -97,8 +97,8 @@ var
 begin
   LLines := TStringList.Create;
   try
-    LLines.Add('NOTA FISCAL');
-    LLines.Add(Format('Cliente: %s', [AOrder.Customer.Name]));
+    LLines.Add('TAX INVOICE');
+    LLines.Add(Format('Customer: %s', [AOrder.Customer.Name]));
     for LItem in AOrder.Items do
       LLines.Add(Format('  %s x%d = R$%.2f',
         [LItem.Product.Name, LItem.Quantity, LItem.UnitPrice * LItem.Quantity]));
@@ -120,15 +120,15 @@ end;
 ```pascal
 TEmployee = class
 private
-  // Data pessoais
+  // Personal details
   FName: string;
   FBirthDate: TDate;
   FCpf: string;
-  // Data salariais
+  // Salary data
   FBaseSalary: Currency;
   FBonusPercentage: Double;
   FDepartmentId: Integer;
-  // Data de RH
+  // HR data
   FHiredDate: TDate;
   FVacationDaysLeft: Integer;
   FPerformanceScore: Integer;
@@ -144,14 +144,14 @@ end;
 
 **After:**
 ```pascal
-// Value Object — imutável
+// Immutable value object
 TEmployeePersonalData = record
   Name: string;
   BirthDate: TDate;
   Cpf: string;
 end;
 
-// Classe coesa: responsibility salarial
+// Cohesive payroll class
 TEmployeeSalary = class
 private
   FBaseSalary: Currency;
@@ -163,7 +163,7 @@ public
   function IsEligibleForBonus: Boolean;
 end;
 
-// Classe coesa: responsibility de RH
+// Cohesive class for HR
 TEmployeeHrRecord = class
 private
   FHiredDate: TDate;
@@ -175,7 +175,7 @@ public
   function CalculateVacationPay(AGrossSalary: Currency): Currency;
 end;
 
-// Entidade principal — agora only agrega as partes
+// Aggregate the parts in the main entity
 TEmployee = class
 private
   FPersonalData: TEmployeePersonalData;
@@ -228,16 +228,16 @@ end;
 function TBankService.Withdraw(AAccount: TAccount; AAmount: Currency): Boolean;
 begin
   if not Assigned(AAccount) then
-    raise EArgumentNilException.Create('Conta não pode ser nula');
+    raise EArgumentNilException.Create('Account cannot be nil');
   if not AAccount.IsActive then
     raise EBusinessRuleException.Create('Conta inativa');
   if AAmount <= 0 then
-    raise EValidationException.Create('Valor do saque deve ser positivo');
+    raise EValidationException.Create('Withdrawal must be positive');
   if AAccount.Balance < AAmount then
     raise EInsufficientFundsException.CreateFmt(
-      'Saldo insuficiente. Disponível: R$%.2f', [AAccount.Balance]);
+      'Insufficient balance. Available: R$%.2f', [AAccount.Balance]);
   if AAccount.IsBlocked then
-    raise EBusinessRuleException.Create('Conta bloqueada');
+    raise EBusinessRuleException.Create('Account locked');
 
   AAccount.Balance := AAccount.Balance - AAmount;
   FRepository.Save(AAccount);
@@ -257,7 +257,7 @@ if AProduct.Stock < 5 then NotifyLowStock(AProduct);
 LInstallmentValue := AOrder.Total / 12;
 if APassword.Length < 8 then raise ...;
 if AUser.FailedLogins >= 3 then LockAccount(AUser);
-LInterest := ADebt * 0.02;  // juros de mora
+LInterest := ADebt * 0.02;  // Late interest
 ```
 
 **After:**
@@ -304,7 +304,7 @@ IFreightStrategy = interface
   function GetCarrierName: string;
 end;
 
-// Implementations: uma por variaction
+// One implementation per variation
 TPACFreightStrategy = class(TInterfacedObject, IFreightStrategy)
   function Calculate(AWeightKg: Double): Currency;   // peso * 2.50 + 8.0
   function GetCarrierName: string;
@@ -321,11 +321,11 @@ TTransportadoraFreightStrategy = class(TInterfacedObject, IFreightStrategy)
 end;
 
 TRetiradaFreightStrategy = class(TInterfacedObject, IFreightStrategy)
-  function Calculate(AWeightKg: Double): Currency;   // sempre 0
+  function Calculate(AWeightKg: Double): Currency;   // Always zero
   function GetCarrierName: string;
 end;
 
-// Context — not precisa mais do case
+// Context — No longer needs a case statement
 function TShippingService.CalculateFreight(AOrder: TOrder;
   AStrategy: IFreightStrategy): Currency;
 begin
@@ -361,7 +361,7 @@ TSalesReportFilter = record
   MinAmount: Currency;
   GroupByMonth: Boolean;
   IncludeReturns: Boolean;
-  // Construtor com defaults
+  // Constructor with defaults
   class function Default: TSalesReportFilter; static;
 end;
 
@@ -431,10 +431,10 @@ end;
 ```pascal
 TOrderService = class
 private
-  FEmailSender: TSmtpEmailSender;      // classe concreta
-  FRepository:  TFireDACOrderRepo;     // classe concreta
+  FEmailSender: TSmtpEmailSender;      // Concrete class
+  FRepository:  TFireDACOrderRepo;     // Concrete class
 public
-  constructor Create;  // instancia internamente — impossível testar
+  constructor Create;  // Internal construction prevents dependency substitution
 end;
 
 constructor TOrderService.Create;
@@ -458,7 +458,7 @@ IOrderRepository = interface
   procedure Save(AOrder: TOrder);
 end;
 
-// 2. Injete no construtor — testável e flexível
+// 2. Inject dependencies through the constructor
 TOrderService = class
 private
   FEmailSender: IEmailSender;
@@ -467,7 +467,7 @@ public
   constructor Create(ARepository: IOrderRepository; AEmailSender: IEmailSender);
 end;
 
-// 3. Em testes, injete fakes
+// 3. Inject fakes in tests
 TFakeEmailSender = class(TInterfacedObject, IEmailSender)
   FSentMessages: TStringList;
   procedure Send(const ATo, ASubject, ABody: string);
@@ -481,14 +481,14 @@ end;
 **Detect:** Variables like `x`, `tmp`, `data`, `flag`; methods like `Proc1`, `DoIt`, `Handle`.
 
 ```pascal
-// ❌ ANTES
+// ❌ Before
 var x, tmp: Integer;
     s: string;
     flag: Boolean;
 procedure Handle(d: TData);
 function Calc(v: Double): Double;
 
-// ✅ DEPOIS
+// ✅ AFTER
 var LRetryCount, LMaxRetries: Integer;
     LCustomerFullName: string;
     LIsPaymentApproved: Boolean;
@@ -503,10 +503,10 @@ function CalculateShippingCost(AWeightKg: Double): Currency;
 **Detect:** Method that just calls another method, without additional logic.
 
 ```pascal
-// ❌ ANTES — delegaction desnecessária
+// ❌ Redundant delegation
 function TOrder.GetTotal: Currency;
 begin
-  Result := CalculateOrderTotal;  // só delega
+  Result := CalculateOrderTotal;  // Redundant delegation
 end;
 
 function TOrder.CalculateOrderTotal: Currency;
@@ -514,7 +514,7 @@ begin
   Result := FSubtotal + FTax - FDiscount;
 end;
 
-// ✅ DEPOIS — only um método com nome descritivo
+// ✅ After naming the method
 function TOrder.GetTotal: Currency;
 begin
   Result := FSubtotal + FTax - FDiscount;
@@ -526,12 +526,12 @@ end;
 ## 🔄 Secure Refactoring Process
 
 ```
-1. ENTENDER  → Leia e compreenda o código atual
-2. TESTAR    → Escreva/execute testes que cobrem o comportamento atual
-3. PEQUENO   → Faça uma refatoração por vez (não tudo de uma vez)
-4. TESTAR    → Execute os testes novamente — devem continuar passando
-5. COMMIT    → Commit atômico por refatoração (mensagem: "refactor: extract CalculateTax")
-6. REPETIR   → Próxima refatoração
+1. UNDERSTAND — Read the current code
+2. TEST — Capture existing behavior
+3. CHANGE — Apply one refactoring at a time
+4. VERIFY    → Rerun tests and confirm they still pass
+5. COMMIT — Keep each refactoring atomic
+6. REPEAT — Select the next refactoring
 ```
 
 ## ✅ Final Checklist

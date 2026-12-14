@@ -11,10 +11,10 @@ Use these rules when developing with Firebird database via FireDAC.
 ## Connection Required
 
 ```pascal
-{ SEMPRE configurar: }
+{ Always configure }
 FConnection.DriverName := 'FB';
 FConnection.Params.Values['CharacterSet'] := 'UTF8';
-FConnection.Params.Values['SQLDialect'] := '3';  { NUNCA Dialect 1 }
+FConnection.Params.Values['SQLDialect'] := '3';  { Never use Dialect 1 }
 ```
 
 ## Generators and Auto-Increment
@@ -49,7 +49,7 @@ LId := LQuery.Fields[0].AsInteger;
 ## Transactions
 
 ```pascal
-{ Transação explícita para operações compostas }
+{ Explicit transaction for related writes }
 FConnection.StartTransaction;
 try
   FRepoA.Insert(LObjA);
@@ -79,7 +79,7 @@ except
       ekUKViolated:
         raise EDuplicateException.Create('Registro duplicado: ' + E.Message);
       ekFKViolated:
-        raise EDependencyException.Create('Violação de FK: ' + E.Message);
+        raise EDependencyException.Create('Foreign key violation: ' + E.Message);
     else
       raise;
     end;
@@ -120,15 +120,15 @@ CREATE DOMAIN DM_STATUS AS SMALLINT DEFAULT 0 CHECK (VALUE BETWEEN 0 AND 2);
 ## Metadata — Check Existence
 
 ```pascal
-{ Tabela existe? }
+{ Does the table exist? }
 SELECT COUNT(*) FROM RDB$RELATIONS
 WHERE RDB$RELATION_NAME = 'CUSTOMERS' AND RDB$SYSTEM_FLAG = 0;
 
-{ Coluna existe? }
+{ Does the column exist? }
 SELECT COUNT(*) FROM RDB$RELATION_FIELDS
 WHERE RDB$RELATION_NAME = 'CUSTOMERS' AND RDB$FIELD_NAME = 'EMAIL';
 
-{ Generator existe? }
+{ Does the generator exist? }
 SELECT COUNT(*) FROM RDB$GENERATORS
 WHERE RDB$GENERATOR_NAME = 'GEN_CUSTOMER_ID' AND RDB$SYSTEM_FLAG = 0;
 ```

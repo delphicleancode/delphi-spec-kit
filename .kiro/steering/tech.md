@@ -58,7 +58,7 @@
 - **No `RETURNING`:** MySQL does NOT support `RETURNING` — use `LAST_INSERT_ID()`
 - **UPSERT:** `INSERT ... ON DUPLICATE KEY UPDATE`
 - **Native JSON:** Type `JSON` with `->>`/`JSON_EXTRACT` (MySQL 5.7+)
-- **Procedures:** `CALL sp_nome(...)`, Functions: `SELECT fn_nome(...)`
+- **Procedures:** `CALL sp_name(...)`, Functions: `SELECT fn_name(...)`
 - **Metadata:** Use `information_schema` + `DATABASE()` for current schema
 - **Skills:** `.gemini/skills/mysql-database/SKILL.md`
 - **Rules:** `.cursor/rules/mysql-patterns.md`
@@ -98,22 +98,27 @@
 
 ### Inline Variables (Delphi 10.3+)
 ```pascal
-// Preferir quando melhora legibilidade
-var LCustomer := TCustomer.Create('Nome');
+// Prefer this when it improves readability
+var LName := 'Name';
 for var I := 0 to List.Count - 1 do
   ProcessItem(List[I]);
 ```
 
 ### Generics
 ```pascal
-// Usar generics para coletions tipadas
+// Use generics for typed collections
 var LList: TObjectList<TCustomer>;
-LList := TObjectList<TCustomer>.Create(True); // OwnsObjects
+LList := TObjectList<TCustomer>.Create(True);
+try
+  ProcessCustomers(LList);
+finally
+  LList.Free;
+end;
 ```
 
 ### Anonymous Methods
 ```pascal
-// Usar para callbacks e expressões funcionais
+// Use for callbacks and functional expressions
 LList.Sort(
   TComparer<TCustomer>.Construct(
     function(const ALeft, ARight: TCustomer): Integer
@@ -127,6 +132,6 @@ LList.Sort(
 ## Testing and Quality (TDD)
 
 - **Test-Driven Development (TDD):** Adoption of test-driven development whenever possible in the business rules layer (Domain/App Services) via **Red-Green-Refactor**.
-- **Framework Ouro:** `DUnitX`
-- **Infrastructure Isolation:** Bench tests or external dependencies must be "mocked" through the creation of local Fakes implementing the Interfaces. NEVER run unit tests on the real database.
+- **Test framework:** `DUnitX`
+- **Infrastructure Isolation:** Isolate database access and external dependencies using local fakes that implement the relevant interfaces. NEVER run unit tests on the real database.
 - **Leak Prevention in Tests:** Every suite must manage memory properly in the `[TearDown]` methods and/or using reference counting in mock interfaces.

@@ -33,7 +33,7 @@ Use these rules when creating new classes, services or repositories in Delphi.
 ## Repository Creation Pattern
 
 ```pascal
-//1. Interface no Domain
+//1. Interface in Domain
 ICustomerRepository = interface
   ['{GUID}']
   function FindById(AId: Integer): TCustomer;
@@ -49,7 +49,7 @@ end;
 ## Service Creation Pattern
 
 ```pascal
-//1. Interface no Application
+//1. Interface in Application
 ICustomerService = interface
   ['{GUID}']
   procedure CreateCustomer(const AName, ACpf: string);

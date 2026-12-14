@@ -5,7 +5,7 @@ description: Good memory management practices, memory leak prevention and except
 
 # 🧠 Memory and Exceptions Management in Delphi
 
-## Contexto
+## Context
 
 Delphi has **manual memory management** for class instances (not derived from interfaces) and uses **ARC (Automatic Reference Counting)** only for interfaces (`IInterface`), Strings, Dynamic Arrays and anonymous types. Poor exception handling and forgetting to release memory result in chronic **Memory Leaks**, catastrophic production failures and systemic instability.
 
@@ -76,7 +76,7 @@ end;
 ### 3. Avoid Creating Objects for Single Passage
 If an API takes a class parameter, declare an interface or instantiate it before the method with `try..finally`. Never pass an inline `.Create` to a parameter in a method if you do not have an absolute guarantee that the consuming function will free the memory.
 
-### 4. Garbage Collection via Intefaces
+### 4. Interface reference counting
 For Dependency Injection, Repository/Service Patterns or Temporary Functional Classes, use inheritance from `TInterfacedObject` linked to a `Interface`.
 Delphi will kill the instance when the reference counter reaches zero.
 ```pascal
@@ -105,8 +105,8 @@ except
   //SPECIFIC database capture
   on E: EFDDBEngineException do
   begin
-    Logger.Error('Falha no banco de dados [Cód: %d]: %s', [E.ErrorCode, E.Message]);
-    raise EDatabaseConnectionException.Create('Serviço temporariamente indisponível.');
+    Logger.Error('Database failure [Code: %d]: %s', [E.ErrorCode, E.Message]);
+    raise EDatabaseConnectionException.Create('Service temporarily unavailable.');
   end;
   //Validation SPECIFIC Capture
   on E: EValidationException do

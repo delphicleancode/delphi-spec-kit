@@ -25,30 +25,30 @@ Horse is a minimalist and performant REST framework for Delphi, inspired by Expr
 
 ```
 src/
-├── MeuApp.dpr                          ← Projeto principal
+├── MyApp.dpr                          ← Main project
 ├── Controllers/
-│   ├── MeuApp.Controller.Customer.pas
-│   ├── MeuApp.Controller.Product.pas
-│   └── MeuApp.Controller.Health.pas
+│   ├── MyApp.Controller.Customer.pas
+│   ├── MyApp.Controller.Product.pas
+│   └── MyApp.Controller.Health.pas
 ├── Middleware/
-│   ├── MeuApp.Middleware.Auth.pas
-│   ├── MeuApp.Middleware.Logger.pas
-│   └── MeuApp.Middleware.CORS.pas
+│   ├── MyApp.Middleware.Auth.pas
+│   ├── MyApp.Middleware.Logger.pas
+│   └── MyApp.Middleware.CORS.pas
 ├── Domain/
-│   ├── MeuApp.Domain.Customer.Entity.pas
-│   └── MeuApp.Domain.Customer.Repository.Intf.pas
+│   ├── MyApp.Domain.Customer.Entity.pas
+│   └── MyApp.Domain.Customer.Repository.Intf.pas
 ├── Application/
-│   └── MeuApp.Application.Customer.Service.pas
+│   └── MyApp.Application.Customer.Service.pas
 ├── Infrastructure/
-│   └── MeuApp.Infra.Customer.Repository.pas
+│   └── MyApp.Infra.Customer.Repository.pas
 └── Config/
-    └── MeuApp.Config.Server.pas
+    └── MyApp.Config.Server.pas
 ```
 
 ## Basic Server Configuration
 
 ```pascal
-program MeuApp;
+program MyApp;
 
 {$APPTYPE CONSOLE}
 
@@ -57,8 +57,8 @@ uses
   Horse.Jhonson,       //JSON middleware
   Horse.CORS,          //CORS middleware
   Horse.HandleException,
-  MeuApp.Controller.Customer,
-  MeuApp.Controller.Health;
+  MyApp.Controller.Customer,
+  MyApp.Controller.Health;
 
 begin
   THorse.Use(Jhonson);
@@ -81,7 +81,7 @@ end.
 ## Controller Pattern
 
 ```pascal
-unit MeuApp.Controller.Customer;
+unit MyApp.Controller.Customer;
 
 interface
 
@@ -105,7 +105,7 @@ implementation
 
 uses
   System.SysUtils,
-  MeuApp.Application.Customer.Service.Intf;
+  MyApp.Application.Customer.Service.Intf;
 
 class procedure TCustomerController.RegisterRoutes;
 begin
@@ -171,7 +171,7 @@ end;
 ## Custom Middleware
 
 ```pascal
-unit MeuApp.Middleware.Auth;
+unit MyApp.Middleware.Auth;
 
 interface
 
@@ -198,7 +198,7 @@ begin
     Exit;
   end;
 
-  //Validar token JWT
+  //Validate the JWT
   if not ValidateJWTToken(LToken) then
   begin
     ARes.Send('Invalid token').Status(THTTPStatus.Unauthorized);
@@ -214,7 +214,7 @@ end.
 ## Logger Middleware
 
 ```pascal
-unit MeuApp.Middleware.Logger;
+unit MyApp.Middleware.Logger;
 
 interface
 

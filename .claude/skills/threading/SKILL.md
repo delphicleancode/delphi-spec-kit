@@ -78,14 +78,14 @@ begin
 
     for I := 0 to LTotal - 1 do
     begin
-      { Verificar cancelamento em cada iteração }
+      { Check cancellation on each iteration }
       if Terminated then
         Exit;
 
-      { Processar item }
+      { Process item }
       ProcessItem(I);
 
-      { Atualizar UI via Queue (não-bloqueante) }
+      { Update UI through Queue without blocking }
       if Assigned(FOnProgress) then
         TThread.Queue(nil,
           procedure
@@ -94,7 +94,7 @@ begin
           end);
     end;
 
-    { Notificar conclusão na main thread }
+    { Notify the main thread of completion }
     if Assigned(FOnComplete) then
       TThread.Queue(nil,
         procedure
@@ -107,7 +107,7 @@ begin
       TThread.Queue(nil,
         procedure
         begin
-          raise EThreadException.Create('Erro no processamento: ' + E.Message);
+          raise EThreadException.Create('Processing error: ' + E.Message);
         end);
     end;
   end;
@@ -127,22 +127,22 @@ begin
     begin
       pbrProgress.Max := ATotal;
       pbrProgress.Position := ACurrent;
-      lblStatus.Caption := Format('Processando %d de %d...', [ACurrent, ATotal]);
+      lblStatus.Caption := Format('Processing %d of %d...', [ACurrent, ATotal]);
     end;
   LThread.OnComplete :=
     procedure(ASuccess: Boolean)
     begin
       if ASuccess then
-        ShowMessage('Concluído com sucesso!')
+        ShowMessage('Completed successfully!')
       else
-        ShowMessage('Processamento cancelado.');
+        ShowMessage('Processing cancelled.');
     end;
-  LThread.Start;  //Iniciar a thread
+  LThread.Start;  //Start the thread
 end;
 
 procedure TfrmMain.btnCancelClick(Sender: TObject);
 begin
-  { Solicitar cancelamento gracioso }
+  { Request graceful cancellation }
   if Assigned(FCurrentThread) then
     FCurrentThread.Terminate;
 end;
@@ -166,17 +166,17 @@ begin
     begin
       LData := TStringList.Create;
       try
-        { Trabalho pesado (thread secundária — OK!) }
-        LData.LoadFromFile('C:\dados\arquivo_grande.csv');
+        { Heavy work on a background thread }
+        LData.LoadFromFile('C:\data\large_file.csv');
         Sleep(2000); //Simulate processing
 
-        { Atualizar UI (DEVE usar Synchronize ou Queue) }
+        { Update UI through Synchronize or Queue }
         TThread.Synchronize(nil,
           procedure
           begin
             mmoOutput.Lines.Assign(LData);
             btnLoad.Enabled := True;
-            lblStatus.Caption := Format('Carregados %d registros', [LData.Count]);
+            lblStatus.Caption := Format('Loaded %d records', [LData.Count]);
           end);
       finally
         LData.Free;
@@ -194,19 +194,19 @@ end;
 | `TThread.Queue` | **Non-blocking** — queue and continue | Progress, logs, visual updates |
 
 ```pascal
-{ Synchronize: BLOQUEIA a thread até a main thread processar }
+{ Synchronize waits for the main thread }
 TThread.Synchronize(nil,
   procedure
   begin
-    lblStatus.Caption := 'Processando...';
+    lblStatus.Caption := 'Processing...';
   end);
 //The thread only continues HERE after the main thread has executed the code above
 
-{ Queue: NÃO BLOQUEIA — enfileira e continua imediatamente }
+{ Queue returns immediately from a worker }
 TThread.Queue(nil,
   procedure
   begin
-    lblStatus.Caption := 'Processando...';
+    lblStatus.Caption := 'Processing...';
   end);
 //The thread continues IMMEDIATELY, without waiting for the main thread
 ```
@@ -232,36 +232,36 @@ begin
   LTask1 := TTask.Create(
     procedure
     begin
-      { Tarefa 1: Carregar dados do banco }
+      { Task 1 loads data }
       LoadCustomers;
     end);
 
   LTask2 := TTask.Create(
     procedure
     begin
-      { Tarefa 2: Processar relatório }
+      { Task 2 processes the report }
       GenerateReport;
     end);
 
   LTask3 := TTask.Create(
     procedure
     begin
-      { Tarefa 3: Enviar emails }
+      { Task 3 sends emails }
       SendPendingEmails;
     end);
 
-  { Iniciar todas as tarefas em paralelo }
+  { Start all tasks in parallel }
   LTask1.Start;
   LTask2.Start;
   LTask3.Start;
 
-  { Aguardar todas completarem (com timeout) }
+  { Wait for all tasks with a timeout }
   TTask.WaitForAll([LTask1, LTask2, LTask3], 30000); //30s timeout
 
   TThread.Queue(nil,
     procedure
     begin
-      ShowMessage('Todas as tarefas concluídas!');
+      ShowMessage('All tasks completed!');
     end);
 end;
 ```
@@ -269,17 +269,17 @@ end;
 ### TTask.Run — Direct Shortcut
 
 ```pascal
-{ Forma mais simples de executar em background via PPL }
+{ Run background work with PPL }
 TTask.Run(
   procedure
   begin
-    { Código executado no ThreadPool }
+    { Runs on the thread pool }
     PerformHeavyCalculation;
 
     TThread.Queue(nil,
       procedure
       begin
-        lblResult.Caption := 'Cálculo concluído';
+        lblResult.Caption := 'Calculation complete';
       end);
   end);
 ```
@@ -308,10 +308,10 @@ begin
     TParallel.For(0, High(LFiles),
       procedure(AIndex: Integer)
       begin
-        { Cada imagem processada em thread separada }
+        { Process images independently }
         ResizeImage(LFiles[AIndex]);
 
-        { Atualizar contador de forma thread-safe }
+        { Update the counter atomically }
         LLock.Enter;
         try
           Inc(LProcessed);
@@ -320,7 +320,7 @@ begin
         end;
       end);
 
-    ShowMessage(Format('%d imagens processadas', [LProcessed]));
+    ShowMessage(Format('%d images processed', [LProcessed]));
   finally
     LLock.Free;
   end;
@@ -346,18 +346,18 @@ begin
   LFuture := TFuture<Double>.Create(
     function: Double
     begin
-      { Cálculo pesado em background }
+      { Background calculation }
       Sleep(3000);
       Result := CalculateComplexFormula(FInputData);
     end);
 
   LFuture.Start;
 
-  { Fazer outras coisas enquanto o cálculo roda... }
+  { Continue while the calculation runs }
   PrepareReport;
 
-  { Pegar o resultado (bloqueia SE ainda não terminou) }
-  ShowMessage(Format('Resultado: %.2f', [LFuture.Value]));
+  { Reading the result blocks until completion }
+  ShowMessage(Format('Result: %.2f', [LFuture.Value]));
 end;
 ```
 
@@ -416,7 +416,7 @@ end;
 ### TMonitor (Native Object Lock)
 
 ```pascal
-{ TMonitor usa o próprio objeto como lock — sem criar TCriticalSection }
+{ TMonitor locks the object directly }
 procedure TThreadSafeList.AddItem(const AItem: string);
 begin
   TMonitor.Enter(FList);
@@ -431,7 +431,7 @@ end;
 ### TInterlocked (Atomic Operations)
 
 ```pascal
-{ Para operações simples em Integer/Int64 — sem lock explícito }
+{ Atomic Integer and Int64 operations }
 TInterlocked.Increment(FProcessedCount);
 TInterlocked.Decrement(FPendingCount);
 TInterlocked.Add(FTotalBytes, LBytesRead);
@@ -445,7 +445,7 @@ TInterlocked.CompareExchange(FTarget, LNewVal, LExpectedVal);
 var
   FSharedList: TThreadList<string>;
 
-{ Thread A: adicionar }
+{ Thread A adds items }
 LList := FSharedList.LockList;
 try
   LList.Add('item');
@@ -453,7 +453,7 @@ finally
   FSharedList.UnlockList;
 end;
 
-{ Thread B: ler }
+{ Thread B reads }
 LList := FSharedList.LockList;
 try
   for LItem in LList do
@@ -504,7 +504,7 @@ end;
 ```pascal
 type
   ///<summary>
-  ///Producer-Consumer com TThreadedQueue (fila thread-safe).
+  ///Use a thread-safe TThreadedQueue for producers and consumers.
   ///</summary>
   TProducerConsumerDemo = class
   private
@@ -527,7 +527,7 @@ end;
 
 procedure TProducerConsumerDemo.Start;
 begin
-  { Producer: gera itens continuamente }
+  { Producer: Continuously generate items }
   FProducerThread := TThread.CreateAnonymousThread(
     procedure
     var
@@ -543,7 +543,7 @@ begin
     end);
   FProducerThread.FreeOnTerminate := False;
 
-  { Consumer: processa itens da fila }
+  { Consumer: Process queued items }
   FConsumerThread := TThread.CreateAnonymousThread(
     procedure
     var
@@ -585,24 +585,24 @@ uses
 var
   FStopEvent: TEvent;
 
-{ Criar }
+{ Create }
 FStopEvent := TEvent.Create(nil, True, False, ''); //Manual reset, initially unsignaled
 
-{ Thread: esperar sinal }
+{ Thread: Wait for a signal }
 procedure TWorkerThread.Execute;
 begin
   while not Terminated do
   begin
-    { Esperar até 500ms por sinal de parada }
+    { Wait up to 500 ms for a stop signal }
     if FStopEvent.WaitFor(500) = wrSignaled then
       Break;
 
-    { Fazer trabalho }
+    { Perform work }
     DoWork;
   end;
 end;
 
-{ Main thread: sinalizar parada }
+{ Main thread: Signal shutdown }
 FStopEvent.SetEvent;
 ```
 
@@ -615,13 +615,13 @@ uses
 var
   FSemaphore: TSemaphore;
 
-{ Limitar a 5 threads simultâneas }
+{ Limit concurrency to five workers }
 FSemaphore := TSemaphore.Create(nil, 5, 5, '');
 
-{ Em cada thread: }
+{ In each thread: }
 FSemaphore.Acquire;
 try
-  { Apenas 5 threads podem estar aqui simultaneamente }
+  { Allow five concurrent workers }
   PerformLimitedWork;
 finally
   FSemaphore.Release;
@@ -722,10 +722,10 @@ end;
 procedure TCancellationToken.ThrowIfCancelled;
 begin
   if IsCancelled then
-    raise EOperationCancelled.Create('Operação cancelada pelo usuário');
+    raise EOperationCancelled.Create('Operation cancelled by the user');
 end;
 
-{ Uso: }
+{ Usage: }
 procedure ProcessWithCancellation(AToken: ICancellationToken);
 begin
   for var I := 0 to 999 do
@@ -782,7 +782,7 @@ begin
     end);
 end;
 
-{ Uso elegante: }
+{ Convenient usage: }
 TBackgroundWorker<TObjectList<TCustomer>>.Execute(
   function: TObjectList<TCustomer>
   begin
@@ -791,11 +791,11 @@ TBackgroundWorker<TObjectList<TCustomer>>.Execute(
   procedure(ACustomers: TObjectList<TCustomer>)
   begin
     FillGrid(ACustomers);
-    lblStatus.Caption := Format('%d clientes carregados', [ACustomers.Count]);
+    lblStatus.Caption := Format('%d customers loaded', [ACustomers.Count]);
   end,
   procedure(AError: Exception)
   begin
-    ShowMessage('Erro: ' + AError.Message);
+    ShowMessage('Error: ' + AError.Message);
   end);
 ```
 
@@ -839,7 +839,7 @@ end;
 TThread.CreateAnonymousThread(
   procedure
   begin
-    lblStatus.Caption := 'Processando...';  //CRASH or unpredictable behavior!
+    lblStatus.Caption := 'Processing...';  //CRASH or unpredictable behavior!
   end).Start;
 
 //✅ ALWAYS use Synchronize/Queue for UI
@@ -849,7 +849,7 @@ TThread.CreateAnonymousThread(
     TThread.Queue(nil,
       procedure
       begin
-        lblStatus.Caption := 'Processando...';  //Safe!
+        lblStatus.Caption := 'Processing...';  //Safe!
       end);
   end).Start;
 
@@ -873,7 +873,7 @@ Inc(FSharedCounter);  //Race condition!
 
 //✅ ALWAYS secure shared access
 TInterlocked.Increment(FSharedCounter);  //Atomic!
-// ou
+// Or
 FLock.Enter;
 try
   Inc(FSharedCounter);
@@ -892,7 +892,7 @@ TTask.Run(
     TThread.Queue(nil,
       procedure
       begin
-        lblStatus.Caption := 'Concluído';
+        lblStatus.Caption := 'Completed';
       end);
   end);
 
@@ -932,7 +932,7 @@ TThread.CreateAnonymousThread(
     //...code
   end).Start;
 
-{ Para TThread herdado: }
+{ TThread descendants }
 procedure TMyThread.Execute;
 begin
   TThread.NameThreadForDebugging('MyWorker_' + FId.ToString);

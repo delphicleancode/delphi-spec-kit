@@ -42,7 +42,7 @@ To isolate the class under test (SUT - System Under Test) from the infrastructur
 As Delphi does not have a built-in Mocking Framework in RTL, write local "Fake/Mock" Classes implementing the Interface to simulate the dependency within the test's `implementation` session.
 
 ```pascal
-// Cria-se o Fake only no arquivo de teste
+// Declare the fake inside the test unit
 TFakeEmailService = class(TInterfacedObject, IEmailService)
 public
   SentCount: Integer;

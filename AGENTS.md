@@ -17,7 +17,7 @@
 
 ### General Rule
 
-Use **PascalCase** (InfixCaps) for all identifiers. Reserved words are always in **TOK_6__, `end`, `if`, `then`, `else`, `nil`, `string`).
+Use **PascalCase** (InfixCaps) for all identifiers. Reserved words are always in **lowercase** (`begin`, `end`, `if`, `then`, `else`, `nil`, `string`).
 
 ### Mandatory Prefixes
 
@@ -34,7 +34,7 @@ Use **PascalCase** (InfixCaps) for all identifiers. Reserved words are always in
 ### Unit Naming
 
 ```
-NomeProjeto.Camada.Dominio.Funcionalidade.pas
+Project.Layer.Domain.Feature.pas
 ```
 
 Examples:
@@ -65,7 +65,7 @@ Examples:
 
 ### Components in Forms
 
-Use a 3-letter prefix indicating the type:
+Use a standard prefix indicating the type:
 
 | Component | Prefix | Example |
 |-----------|---------|---------|
@@ -89,7 +89,7 @@ Use a 3-letter prefix indicating the type:
 | TToolBar | `tlb` | `tlbMain` |
 | TActionList | `act` | `actMain` |
 | TPopupMenu | `pmn` | `pmnGrid` |
-| T Hours | `tmr` | `tmrRefresh` |
+| TTimer | `tmr` | `tmrRefresh` |
 | TStatusBar | `stb` | `stbMain` |
 
 ### DevExpress (DEXT) components in Forms
@@ -104,7 +104,7 @@ Use a 3-letter prefix indicating the type:
 | TdxLayoutItem | `litm` | `litmName` |
 | TcxDBTextEdit | `edt` | `edtName` |
 | TcxDBComboBox | `cmb` | `cmbStatus` |
-| TcxDBDateEdit | `dte` | `dtpBirthDate` |
+| TcxDBDateEdit | `dte` | `dteBirthDate` |
 | TcxDBCurrencyEdit | `cur` | `curPrice` |
 | TcxDBLookupComboBox | `lcb` | `lcbCity` |
 | TdxBarManager | `bar` | `barMain` |
@@ -115,7 +115,7 @@ Use a 3-letter prefix indicating the type:
 
 | Component | Prefix | Example |
 |-----------|---------|---------|
-| TACBrNFe | `acbrNFe` | `acbrNFe1` ou `acbrNfeEmissor` |
+| TACBrNFe | `acbrNFe` | `acbrNFe1` or `acbrNfeEmissor` |
 | TACBrCTe | `acbrCte` | `acbrCteMain` |
 | TACBrBoleto | `acbrBoleto` | `acbrBoletoCob` |
 | TACBrTEFD | `acbrTef` | `acbrTefVisa` |
@@ -143,11 +143,11 @@ Use a 3-letter prefix indicating the type:
 
 ### Dext Framework
 
-Dext (<https://github.com/cesarliws/dext>) is an enterprise landmark inspired by the .NET ecosystem. Conventions:
+Dext (<https://github.com/cesarliws/dext>) is an enterprise framework inspired by the .NET ecosystem. Conventions:
 
 - **Minimal APIs:** Use `App.Builder.MapGet` with Auto-Binding for DTOs
 - **Dependency Injection:** Mandatory. Inject into endpoints: `function(Dto: MyDto; Rep: ICustomerRepository): IResult`
-- **Entity ORM:** LINQ type queries (`DbContext.Where(U.Age > 18)`). Do not use queries in pure SQL chained.
+- **Entity ORM:** LINQ type queries (`DbContext.Where(U.Age > 18)`). Use parameterized queries when raw SQL is required.
 - **Async:** Use `TAsyncTask.Run` from `Dext.Core.Tasks`.
 - **Results:** Return typed frameworks or Records directly, serialized as JSON.
 
@@ -156,8 +156,8 @@ Dext (<https://github.com/cesarliws/dext>) is an enterprise landmark inspired by
 Horse is a minimalist REST framework for Delphi (Express style). Conventions:
 
 - **Controller:** Class with `class procedure RegisterRoutes`
-- **Handler:** `class procedure Nome(AReq: THorseRequest; ARes: THorseResponse; ANext: TProc)`
-- **Middleware:** `procedure Nome(AReq: THorseRequest; ARes: THorseResponse; ANext: TProc)`
+- **Handler:** `class procedure Handle(AReq: THorseRequest; ARes: THorseResponse; ANext: TProc)`
+- **Middleware:** `procedure Handle(AReq: THorseRequest; ARes: THorseResponse; ANext: TProc)`
 - **Routes:** Kebab-case, plural — `/api/customers`, `/api/order-items`
 - **JSON:** Use `Jhonson` middleware for automatic serialization
 - **CORS:** Use `Horse.CORS` middleware
@@ -197,7 +197,7 @@ FConnection.DriverName := 'FB';
 FConnection.Params.Values['CharacterSet'] := 'UTF8';    //ALWAYS UTF8
 FConnection.Params.Values['SQLDialect'] := '3';          //NEVER Dialect 1
 FConnection.Params.Values['Protocol'] := 'TCPIP';        //Or 'Local' for embedded
-FConnection.Params.Values['PageSize'] := '16384';         // 16KB recomendado
+FConnection.Params.Values['PageSize'] := '16384';         // 16 KB recommended
 FConnection.TxOptions.Isolation := xiReadCommitted;       //Standard isolation
 ```
 
@@ -236,9 +236,9 @@ PostgreSQL is the most advanced open-source database, ideal for modern projects.
 FConnection.DriverName := 'PG';
 FConnection.Params.Values['Server'] := 'localhost';
 FConnection.Params.Values['Port'] := '5432';
-FConnection.Params.Database := 'meubanco';
+FConnection.Params.Database := 'sampledb';
 FConnection.Params.UserName := 'postgres';
-FConnection.Params.Password := 'senha';
+FConnection.Params.Password := 'password';
 FConnection.Params.Values['CharacterSet'] := 'UTF8';
 FConnection.TxOptions.Isolation := xiReadCommitted;
 ```
@@ -278,9 +278,9 @@ MySQL is the most popular open-source database in the world. MariaDB is a compat
 FConnection.DriverName := 'MySQL';
 FConnection.Params.Values['Server'] := 'localhost';
 FConnection.Params.Values['Port'] := '3306';
-FConnection.Params.Database := 'meubanco';
+FConnection.Params.Database := 'sampledb';
 FConnection.Params.UserName := 'root';
-FConnection.Params.Password := 'senha';
+FConnection.Params.Password := 'password';
 FConnection.Params.Values['CharacterSet'] := 'utf8mb4';  //NEVER 'utf8' (only 3 bytes!)
 FConnection.TxOptions.Isolation := xiReadCommitted;
 ```
@@ -345,7 +345,7 @@ Threads are essential for keeping the UI responsive and processing data in paral
 - ❌ `FreeOnTerminate := True` + `WaitFor` (crash!)
 - ❌ Access shared variables without locking
 - ❌ Ignore exceptions in threads (they are silent!)
-- ❌ `TCriticalSection.Leave` fora de `finally`
+- ❌ `TCriticalSection.Leave` outside `finally`
 
 > **Skills:** `.gemini/skills/threading/SKILL.md`
 > **Rules:** `.cursor/rules/threading-patterns.md`
@@ -463,11 +463,11 @@ end;
 ### 2. Self-Descriptive Names
 
 ```pascal
-//❌ SPACIOUS
+//❌ BAD
 procedure Proc1(S: string; N: Integer);
 function Calc(V: Double): Double;
 
-// ✅ BOM
+// ✅ GOOD
 procedure SendNotificationEmail(const ARecipientEmail: string; ATemplateId: Integer);
 function CalculateDiscountedPrice(AOriginalPrice: Double): Double;
 ```
@@ -475,10 +475,10 @@ function CalculateDiscountedPrice(AOriginalPrice: Double): Double;
 ### 3. Avoid Magic Numbers
 
 ```pascal
-//❌ SPACIOUS
+//❌ BAD
 if ACustomer.Age > 18 then
 
-// ✅ BOM
+// ✅ GOOD
 const
   MINIMUM_AGE = 18;
 // ...
@@ -503,7 +503,7 @@ begin
   end;
 end;
 
-//✅ BOM — guard clauses
+//✅ GOOD — guard clauses
 procedure ProcessOrder(AOrder: TOrder);
 begin
   if not Assigned(AOrder) then
@@ -534,7 +534,7 @@ try
   PerformCriticalAction;
 except
   on E: EFDDBEngineException do
-    raise EDatabaseConnectionException.Create('Falha local no banco: ' + E.Message);
+    raise EDatabaseConnectionException.Create('Local database failure: ' + E.Message);
   on E: EBusinessRuleException do
     raise; //Pass the exception to the Controller to catch
   on E: Exception do
@@ -627,7 +627,7 @@ end;
 - ❌ **Hardcoded Strings** — use `resourcestring` or constants
 - ❌ **Ignoring memory management** — always free unmanaged objects by reference
 - ❌ **`with` statement** — avoid `with` as it reduces readability and makes debugging difficult
-- ❌ **Testing in Banco Real** — attach DUnitX projects directly to `TFDConnection`, skipping Mocks/Fakes.
+- ❌ **Testing against a real database** — attach DUnitX projects directly to `TFDConnection`, skipping Mocks/Fakes.
 
 ## Memory Management (Critical)
 
@@ -642,14 +642,14 @@ begin
     LList.Add('item');
     // ...
   finally
-    LList.Free; //i FreeAndNil(LList)
+    LList.Free; // Or use FreeAndNil(LList)
   end;
 end;
 
 //✅ Objects with owner - VCL/FMX components
 TMyComponent := TMyComponent.Create(Self); //Owner (Self) assumes release
 
-//✅ Garbage Collection com Interfaces (ARC)
+//✅ Interface reference counting
 //The object will be automatically cleaned up at the end of the scope, eliminating the need for try..free
 var LService: IMyService;
 begin
@@ -675,19 +675,19 @@ var LCustomer: TCustomer;
 function FindByCpf(const ACpf: string): TCustomer;
 ```
 
-- Comments in **Portuguese** for Brazilian projects
+- Write comments and XMLDoc in **English**
 - Don't comment obvious code — let the method name explain
 
 ## Layer Structure (Architecture)
 
 ```
 src/
-├── Domain/           ← Entidades, Value Objects, Interfaces de repositório
+├── Domain/           ← Entities, value objects, repository interfaces
 ├── Application/      ← Services, Use Cases, DTOs
-├── Infrastructure/   ← Implementações de repositório (FireDAC), APIs externas
+├── Infrastructure/   ← Repository implementations (FireDAC), external APIs
 └── Presentation/     ← Forms (VCL/FMX), ViewModels
 tests/
-└── Unit/             ← Projetos DUnitX e Fakes/Mocks isolados por contexto
+└── Unit/             ← DUnitX projects and Fakes/Mocks isolated by context
 ```
 
 > **Dependency rule:** `Presentation → Application → Domain ← Infrastructure`
@@ -723,3 +723,58 @@ tests/
 
 See `.cursorignore`, `.gitignore` and `.vscode/settings.json` for the enforced patterns.
 
+## Optional Delphi workflow
+
+Delphi Spec-Kit — An opinionated ecosystem of rules, skills and specifications for AI-assisted Delphi development.
+
+Work under specs/FEATURE using templates in .specify. Preserve the constitution and link each acceptance ID through plan, tasks and verification.
+
+Use these aliases as prompt labels when requested. Follow the corresponding instructions below. Write project artifacts in English.
+
+### /delphi.constitution
+
+Inspect project files for compiler targets, packages and database drivers. Compare them to .specify/constitution.md and record project-specific exceptions with reasons. Preserve the universal rules.
+
+**Example** — Require Win32 support and fake repositories for a VCL customer editor.
+
+### /delphi.specify
+
+Use spec-template.md. Give each behavior a stable AC number, trigger and observable result. Include failures, exclusions and unresolved choices. Keep implementation details in the plan.
+
+**Example** — AC-01 requires an empty name to fail before persistence.
+
+### /delphi.clarify
+
+Compare each AC to existing behavior. Ask only about consequential missing decisions. Record answers and affected IDs in spec.md. Leave unanswered criteria pending.
+
+**Example** — Decide whether whitespace-only names count as empty.
+
+### /delphi.plan
+
+Use plan-template.md. Map each AC to a unit and interface, dependencies, ownership, transaction scope and failure handling. Flag UI thread boundaries and migrations.
+
+**Example** — Inject ICustomerRepository into TCustomerService and keep validation outside the form.
+
+### /delphi.tasks
+
+Use tasks-template.md. Assign each task an ID, prerequisite, AC, target unit and observable check. Place a failing DUnitX case before the corresponding production change.
+
+**Example** — T01 adds Save_BlankName_RejectsInput before T02 implements validation.
+
+### /delphi.analyze
+
+Use checklist-template.md. Join AC IDs to tasks, tests and plan contracts. Report missing links, circular uses, conflicting requirements and stale tasks by location. Leave blocked tasks open.
+
+**Example** — Flag AC-01 if Save has no rejection test.
+
+### /delphi.implement
+
+Select the next unblocked task. Capture a failing behavioral test, implement the smallest change and rerun the fixture. Record the changed units and test results before advancing.
+
+**Example** — Trim AName and reject a blank value before calling Save.
+
+### /delphi.verify
+
+Use verification-template.md. Rebuild from source, run DUnitX and compare executed XML cases with every AC. Check manual UI criteria separately. Report failures and missing evidence.
+
+**Example** — Check that the fake repository received zero writes on rejection.

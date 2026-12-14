@@ -94,24 +94,24 @@ This spec-kit supports three popular frameworks from the Delphi ecosystem. The c
 ## Framework Decision
 
 ```
-Preciso de API REST?
-├── Sim, simples e rápida (Express-like) → Horse
-├── Sim, corporativa robusta com DI/ORM (.NET-like) → Dext Framework
-├── Sim, completa com Active Record legados e Swagger → DMVC
+Which REST framework fits?
+├── Simple and fast (Express-like) → Horse
+├── Enterprise DI/ORM (.NET-like) → Dext Framework
+├── Legacy Active Record and Swagger → DMVC
 ```
 ```
-Preciso de Banco de Dados?
-├── Corporativo robusto com PSQL, transactions → Firebird
-├── Aplicações locais e mobile → SQLite
-├── Projetos modernos, cloud-native → PostgreSQL
+Which database fits?
+├── Enterprise PSQL and transactions → Firebird
+├── Local and mobile applications → SQLite
+├── Modern cloud projects → PostgreSQL
 ├── Web hosting, LAMP/LEMP stack → MySQL / MariaDB
-└── Ambientes Microsoft → SQL Server
+└── Microsoft environments → SQL Server
 ```
 ```
-Preciso de UI/Visual?
-├── Desktop Rica → DevExpress Components
-├── Automação Emissão/Hardware → ACBr
-└── Web SPA Nativo Delphi (Form based) → Intraweb
+Which UI library fits?
+├── Rich desktop → DevExpress Components
+├── Commercial automation and hardware → ACBr
+└── Native Delphi SPA (Form based) → Intraweb
 ```
 
 ## Common Combinations

@@ -27,7 +27,7 @@ Use this skill when the user requests implementation of design patterns in Delph
 ### Singleton — Global Configuration
 
 ```pascal
-unit MeuApp.Infra.AppConfig;
+unit MyApp.Infra.AppConfig;
 
 interface
 
@@ -74,12 +74,12 @@ end.
 ### Factory Method — Creation with Polymorphism
 
 ```pascal
-unit MeuApp.Domain.Report.Factory;
+unit MyApp.Domain.Report.Factory;
 
 interface
 
 uses
-  MeuApp.Domain.Report.Intf;
+  MyApp.Domain.Report.Intf;
 
 type
   IReportExporter = interface
@@ -87,11 +87,11 @@ type
     procedure Export(const AData: TReportData; const AFilePath: string);
   end;
 
-  // Factory Method — cada subclasse decide qual exportador criar
+  // Subclasses choose the exporter
   TReportExporterFactory = class abstract
   public
     function CreateExporter: IReportExporter; virtual; abstract;
-    // Template Method usando Factory Method
+    // Template Method using Factory Method
     procedure ExportReport(const AData: TReportData; const AFilePath: string);
   end;
 
@@ -117,7 +117,7 @@ end;
 ### Abstract Factory — Family of Related Objects
 
 ```pascal
-unit MeuApp.Infra.UI.Factory;
+unit MyApp.Infra.UI.Factory;
 
 interface
 
@@ -150,7 +150,7 @@ type
 ### Builder — Step by Step Construction
 
 ```pascal
-unit MeuApp.Infra.Query.Builder;
+unit MyApp.Infra.Query.Builder;
 
 interface
 
@@ -161,7 +161,7 @@ uses
 
 type
   /// <summary>
-  ///   Builder para construção fluente de queries SQL parametrizadas.
+  ///   Build parameterized SQL queries fluently.
   /// </summary>
   TQueryBuilder = class
   private
@@ -256,23 +256,23 @@ end;
 ### Adapter — Legacy Integration
 
 ```pascal
-unit MeuApp.Infra.Payment.Adapter;
+unit MyApp.Infra.Payment.Adapter;
 
 interface
 
 type
-  // Sistema legado — not pode ser alterado
+  // The legacy system cannot be changed
   TLegacyPaymentGateway = class
     procedure ProcessarPagamento(AValor: Double; ACodigoCartao: string);
   end;
 
-  // Interface esperada pelo domínio moderno
+  // Interface expected by the new domain
   IPaymentGateway = interface
     ['{C3D4-...}']
     procedure ProcessPayment(AAmount: Currency; const ACardToken: string);
   end;
 
-  // Adapter: traduz a chamada nova para a legada
+  // Adapt the new call to the legacy contract
   TLegacyPaymentAdapter = class(TInterfacedObject, IPaymentGateway)
   private
     FLegacy: TLegacyPaymentGateway;
@@ -294,7 +294,7 @@ end;
 
 destructor TLegacyPaymentAdapter.Destroy;
 begin
-  FLegacy.Free;  // O adapter possui o legado
+  FLegacy.Free;  // The adapter owns the legacy object
   inherited Destroy;
 end;
 
@@ -307,7 +307,7 @@ end;
 ### Decorator — Extension without Inheritance
 
 ```pascal
-unit MeuApp.Infra.Logger.Decorators;
+unit MyApp.Infra.Logger.Decorators;
 
 interface
 
@@ -330,7 +330,7 @@ type
     procedure Log(const ALevel, AMessage: string);
   end;
 
-  // Decorator: filtra por nível mínimo
+  // Filter by minimum severity
   TLevelFilterDecorator = class(TInterfacedObject, ILogger)
   private
     FInner: ILogger;
@@ -354,7 +354,7 @@ end;
 
 procedure TLevelFilterDecorator.Log(const ALevel, AMessage: string);
 begin
-  if ALevel >= FMinLevel then // Filtra DEBUG em produção
+  if ALevel >= FMinLevel then // Suppress debug records in production
     FInner.Log(ALevel, AMessage);
 end;
 ```
@@ -362,18 +362,18 @@ end;
 ### Facade — Simplifying Subsystems
 
 ```pascal
-unit MeuApp.Application.NFe.Facade;
+unit MyApp.Application.NFe.Facade;
 
 interface
 
 uses
-  MeuApp.Domain.NFe.Entity,
-  MeuApp.Domain.NFe.Repository.Intf;
+  MyApp.Domain.NFe.Entity,
+  MyApp.Domain.NFe.Repository.Intf;
 
 type
   /// <summary>
-  ///   Fachada que simplifica o processo completo de emissão de NF-e,
-  ///   ocultando XML, assinatura digital e comunicaction com SEFAZ.
+  ///   Simplify electronic invoice issuance,
+  ///   hiding XML generation, signing and SEFAZ communication.
   /// </summary>
   TNFeFacade = class
   private
@@ -390,7 +390,7 @@ type
     destructor Destroy; override;
     /// <summary>Emite NF-e: gera XML → assina → transmite → persiste.</summary>
     procedure EmitirNFe(ANFe: TNFe);
-    /// <summary>Cancela NF-e já emitida.</summary>
+    /// <summary>Cancel an issued NF-e.</summary>
     procedure CancelarNFe(const AChaveAcesso: string; const AMotivo: string);
   end;
 ```
@@ -398,18 +398,18 @@ type
 ### Proxy — Access Control
 
 ```pascal
-unit MeuApp.Infra.Customer.Repository.Proxy;
+unit MyApp.Infra.Customer.Repository.Proxy;
 
 interface
 
 uses
-  MeuApp.Domain.Customer.Entity,
-  MeuApp.Domain.Customer.Repository.Intf,
-  MeuApp.Domain.User.Entity;
+  MyApp.Domain.Customer.Entity,
+  MyApp.Domain.Customer.Repository.Intf,
+  MyApp.Domain.User.Entity;
 
 type
   /// <summary>
-  ///   Proxy de segurança que verifica permissões before de delegar ao repositório real.
+  ///   Check permissions before delegating to the repository.
   /// </summary>
   TSecureCustomerRepositoryProxy = class(TInterfacedObject, ICustomerRepository)
   private
@@ -448,7 +448,7 @@ end;
 ### Strategy — Variation of Algorithms
 
 ```pascal
-unit MeuApp.Domain.Tax.Strategies;
+unit MyApp.Domain.Tax.Strategies;
 
 interface
 
@@ -500,20 +500,20 @@ end;
 
 function TIsencaoStrategy.GetDescription: string;
 begin
-  Result := 'Isento de impostos';
+  Result := 'Tax exempt';
 end;
 ```
 
 ### Observer — Domain Events
 
 ```pascal
-unit MeuApp.Domain.Order.Events;
+unit MyApp.Domain.Order.Events;
 
 interface
 
 uses
   System.Generics.Collections,
-  MeuApp.Domain.Order.Entity;
+  MyApp.Domain.Order.Entity;
 
 type
   IOrderEventObserver = interface
@@ -536,13 +536,13 @@ type
 
   // Observers concretos
   TEmailOrderNotifier = class(TInterfacedObject, IOrderEventObserver)
-    procedure OnOrderPlaced(AOrder: TOrder);    // envia confirmaction por e-mail
-    procedure OnOrderCancelled(AOrder: TOrder); // envia aviso de cancelamento
+    procedure OnOrderPlaced(AOrder: TOrder);    // Send email confirmation
+    procedure OnOrderCancelled(AOrder: TOrder); // Send a cancellation notice
   end;
 
   TStockReservationObserver = class(TInterfacedObject, IOrderEventObserver)
-    procedure OnOrderPlaced(AOrder: TOrder);    // reserva estoque
-    procedure OnOrderCancelled(AOrder: TOrder); // libera estoque
+    procedure OnOrderPlaced(AOrder: TOrder);    // Reserve stock
+    procedure OnOrderCancelled(AOrder: TOrder); // Release stock
   end;
 
 implementation
@@ -571,13 +571,13 @@ end;
 ### Command — Wrapping Actions
 
 ```pascal
-unit MeuApp.Application.Commands;
+unit MyApp.Application.Commands;
 
 interface
 
 uses
-  MeuApp.Domain.Customer.Entity,
-  MeuApp.Domain.Customer.Repository.Intf;
+  MyApp.Domain.Customer.Entity,
+  MyApp.Domain.Customer.Repository.Intf;
 
 type
   ICommand = interface
@@ -612,7 +612,7 @@ type
     function GetDescription: string;
   end;
 
-  // Histórico de Commands (para Undo/Redo)
+  // Command history for undo and redo
   TCommandHistory = class
   private
     FHistory: TStack<ICommand>;
@@ -631,7 +631,7 @@ type
 ### Template Method — Algorithm Skeleton
 
 ```pascal
-unit MeuApp.Application.Report.Generator;
+unit MyApp.Application.Report.Generator;
 
 interface
 
@@ -643,20 +643,20 @@ type
   end;
 
   /// <summary>
-  ///   Base abstrata que define o esqueleto do algoritmo de geraction de relatório.
-  ///   Subclasses implementam os passos variáveis.
+  ///   Define the report generation algorithm.
+  ///   Subclasses implement the variable steps.
   /// </summary>
   TReportGenerator = class abstract
   protected
     FData: TReportData;
     procedure LoadData; virtual; abstract;
-    procedure ValidateData; virtual;           // hook com implementaction default
+    procedure ValidateData; virtual;           // Default hook implementation
     procedure ProcessData; virtual; abstract;
     procedure FormatOutput; virtual; abstract;
     procedure SaveOutput(const APath: string); virtual; abstract;
-    procedure SendNotification; virtual;       // hook opcional — default: noop
+    procedure SendNotification; virtual;       // Optional hook — default: noop
   public
-    // Template Method — not pode ser sobrescrito (final)
+    // The template method is final
     procedure Generate(AData: TReportData; const ASavePath: string);
   end;
 
@@ -692,19 +692,19 @@ end;
 
 procedure TReportGenerator.SendNotification;
 begin
-  // Hook default: vazio. Subclasses podem sobrescrever para enviar e-mail etc.
+  // Empty hook that subclasses can override to send email
 end;
 ```
 
 ### Chain of Responsibility — Validation Pipeline
 
 ```pascal
-unit MeuApp.Application.Validation.Chain;
+unit MyApp.Application.Validation.Chain;
 
 interface
 
 uses
-  MeuApp.Domain.Customer.Entity;
+  MyApp.Domain.Customer.Entity;
 
 type
   TValidationResult = record
@@ -744,7 +744,7 @@ implementation
 
 function TBaseValidationHandler.Validate(ACustomer: TCustomer): TValidationResult;
 begin
-  // Delega para o próximo handler se houver
+  // Delegate to the next available handler
   if Assigned(FNext) then
     Result := FNext.Validate(ACustomer)
   else
@@ -754,22 +754,22 @@ end;
 function TNameValidationHandler.Validate(ACustomer: TCustomer): TValidationResult;
 begin
   if ACustomer.Name.Trim.IsEmpty then
-    Exit(TValidationResult.Fail('Nome é obrigatório'));
+    Exit(TValidationResult.Fail('Name is required'));
   if ACustomer.Name.Length < 3 then
-    Exit(TValidationResult.Fail('Nome deve ter ao menos 3 caracteres'));
-  Result := inherited Validate(ACustomer);  // continua a cadeia
+    Exit(TValidationResult.Fail('Name must contain at least three characters'));
+  Result := inherited Validate(ACustomer);  // Continue the chain
 end;
 ```
 
 ### State — Behavior by State
 
 ```pascal
-unit MeuApp.Domain.Order.States;
+unit MyApp.Domain.Order.States;
 
 interface
 
 uses
-  MeuApp.Domain.Order.Entity;
+  MyApp.Domain.Order.Entity;
 
 type
   IOrderState = interface
@@ -781,33 +781,33 @@ type
     function GetStatusDescription: string;
   end;
 
-  // Estado: Novo (a confirmar)
+  // Awaiting confirmation
   TNewOrderState = class(TInterfacedObject, IOrderState)
   public
     procedure Confirm(AOrder: TOrder);
-    procedure Ship(AOrder: TOrder);   // lança EInvalidOperationException
+    procedure Ship(AOrder: TOrder);   // Raises EInvalidOperationException
     procedure Deliver(AOrder: TOrder);
     procedure Cancel(AOrder: TOrder);
     function GetStatusDescription: string;
   end;
 
-  // Estado: Confirmado (aguardando envio)
+  // Confirmed and awaiting shipment
   TConfirmedOrderState = class(TInterfacedObject, IOrderState)
   public
-    procedure Confirm(AOrder: TOrder);  // lança EInvalidOperationException
+    procedure Confirm(AOrder: TOrder);  // Raises EInvalidOperationException
     procedure Ship(AOrder: TOrder);
     procedure Deliver(AOrder: TOrder);
     procedure Cancel(AOrder: TOrder);
     function GetStatusDescription: string;
   end;
 
-  // Estado: Em trânsito
+  // In transit
   TShippedOrderState = class(TInterfacedObject, IOrderState)
   public
     procedure Confirm(AOrder: TOrder);
     procedure Ship(AOrder: TOrder);
     procedure Deliver(AOrder: TOrder);
-    procedure Cancel(AOrder: TOrder);  // requer chamada a transportadora
+    procedure Cancel(AOrder: TOrder);  // Requires a call to the carrier
     function GetStatusDescription: string;
   end;
 
@@ -816,17 +816,17 @@ implementation
 procedure TNewOrderState.Confirm(AOrder: TOrder);
 begin
   AOrder.ConfirmedAt := Now;
-  AOrder.SetState(TConfirmedOrderState.Create);  // transição
+  AOrder.SetState(TConfirmedOrderState.Create);  // State transition
 end;
 
 procedure TNewOrderState.Ship(AOrder: TOrder);
 begin
-  raise EInvalidOperationException.Create('Pedido ainda não confirmado. Confirme antes de enviar.');
+  raise EInvalidOperationException.Create('Confirm the order before shipping.');
 end;
 
 function TNewOrderState.GetStatusDescription: string;
 begin
-  Result := 'Novo — aguardando confirmação';
+  Result := 'New — awaiting confirmation';
 end;
 ```
 
@@ -859,5 +859,5 @@ end;
 - [ ] No `.Create` without `try..finally` (except on ARC interfaces)
 - [ ] Each class has a single responsibility (SRP)
 - [ ] DUnitX tests cover each pattern with Fakes/Stubs
-- [ ] XMLDoc in Portuguese in public methods
+- [ ] XMLDoc in English in public methods
 - [ ] Prefixes: `T` class, `I` interface, `E` exception, `F` field, `A` param, `L` location

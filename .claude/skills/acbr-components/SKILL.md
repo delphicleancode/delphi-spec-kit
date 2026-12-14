@@ -11,7 +11,7 @@ The **ACBr Project** is vital for issuing NFe, CTe, NFCe, SAT, TEF and controlli
 
 Do not instantiate components `TACBrNFe`, `TACBrCTe`, `TACBrPosPrinter`, etc., directly in the View Forms of the interface (`.dfm`/`.fmx`). This breaks the clean architecture, MVC and makes unit testing immensely difficult.
 
-### O Que Fazer?
+### What to do
 
 Create Service "Wrapper" classes or Infrasctructure Repositories that inject (via constructor or Service Locator) the system configurations to the Fiscal Engine.
 

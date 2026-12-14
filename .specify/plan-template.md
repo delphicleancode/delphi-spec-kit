@@ -24,35 +24,35 @@ Infrastructure (Repository FireDAC)
 ### Operation Sequence
 
 ```
-[Form] → chama → [Service.Create()] → valida → [Repository.Insert()] → [DB]
+[Form] → calls → [Service.Create()] → validates → [Repository.Insert()] → [DB]
 ```
 
 ## Components to Create
 
 ### Domain Layer
 
-| Archive | Type | Description |
+| File | Type | Description |
 |---------|------|-----------|
 | `*.Domain.[X].Entity.pas` | Entity | Class with domain properties and validations |
-| `*.Domain.[X].Repository.Intf.pas` | Interface | Data access agreement |
+| `*.Domain.[X].Repository.Intf.pas` | Interface | Data access contract |
 
 ### Application Layer
 
-| Archive | Type | Description |
+| File | Type | Description |
 |---------|------|-----------|
 | `*.Application.[X].Service.Intf.pas` | Interface | Service contract |
 | `*.Application.[X].Service.pas` | Service | Business logic with constructor injection |
 
 ### Infrastructure Layer
 
-| Archive | Type | Description |
+| File | Type | Description |
 |---------|------|-----------|
 | `*.Infra.[X].Repository.pas` | Repository | FireDAC implementation of the repository |
 | `*.Infra.Factory.pas` | Factory | Factory method to create service and repository |
 
 ### Presentation Layer
 
-| Archive | Type | Description |
+| File | Type | Description |
 |---------|------|-----------|
 | `*.Presentation.[X].List.pas` | Form | Listing/search screen |
 | `*.Presentation.[X].Edit.pas` | Form | Inclusion/editing screen |
@@ -66,10 +66,11 @@ Infrastructure (Repository FireDAC)
 ## Database Migration
 
 ```sql
--- Migration: YYYY-MM-DD_create_[tabela]
-CREATE TABLE IF NOT EXISTS [tabela] (
+-- SQLite example. Adapt the DDL to the selected driver.
+-- Migration: YYYY-MM-DD_create_[table]
+CREATE TABLE IF NOT EXISTS [table] (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  -- campos
+  -- fields
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME
 );

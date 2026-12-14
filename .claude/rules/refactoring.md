@@ -41,7 +41,7 @@ var
   LDiscount: Currency;
   LItem: TOrderItem;
 begin
-  // Calcula total
+  // Calculate total
   LTotal := 0;
   for LItem in AOrder.Items do
     LTotal := LTotal + (LItem.UnitPrice * LItem.Quantity);
@@ -61,7 +61,7 @@ begin
   begin
     if LItem.Quantity > LItem.Product.StockQty then
       raise EInvalidOrderException.CreateFmt(
-        'Estoque insuficiente: %s', [LItem.Product.Name]);
+        'Insufficient stock: %s', [LItem.Product.Name]);
   end;
 
   AOrder.TotalAmount := LTotal;
@@ -111,7 +111,7 @@ begin
   for LItem in AOrder.Items do
     if LItem.Quantity > LItem.Product.StockQty then
       raise EInvalidOrderException.CreateFmt(
-        'Estoque insuficiente: %s', [LItem.Product.Name]);
+        'Insufficient stock: %s', [LItem.Product.Name]);
 end;
 ```
 
@@ -214,13 +214,13 @@ end;
 procedure ProcessPayment(APayment: TPayment);
 begin
   if not Assigned(APayment) then
-    raise EArgumentNilException.Create('APayment não pode ser nil');
+    raise EArgumentNilException.Create('APayment cannot be nil');
   if APayment.Amount <= 0 then
-    raise EValidationException.Create('Valor deve ser positivo');
+    raise EValidationException.Create('Value must be positive');
   if APayment.IsExpired then
-    raise EBusinessRuleException.Create('Pagamento expirado');
+    raise EBusinessRuleException.Create('Payment expired');
   if not APayment.Customer.IsActive then
-    raise EBusinessRuleException.Create('Cliente inativo');
+    raise EBusinessRuleException.Create('Inactive customer');
 
   //real logic — no nesting, straight to the point
   FGateway.Process(APayment);

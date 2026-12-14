@@ -11,13 +11,13 @@ Use these rules when developing with PostgreSQL database via FireDAC.
 ## Connection Required
 
 ```pascal
-{ Configuração base }
+{ Base configuration }
 FConnection.DriverName := 'PG';
 FConnection.Params.Values['Server'] := 'localhost';
 FConnection.Params.Values['Port'] := '5432';
-FConnection.Params.Database := 'meubanco';
+FConnection.Params.Database := 'sampledb';
 FConnection.Params.UserName := 'postgres';
-FConnection.Params.Password := 'senha';
+FConnection.Params.Password := 'password';
 FConnection.Params.Values['CharacterSet'] := 'UTF8';
 ```
 
@@ -59,11 +59,11 @@ LQuery.Open;
 ## JSONB — Semi-Structured Data
 
 ```pascal
-{ Gravar JSONB }
+{ Write JSONB }
 LQuery.ParamByName('settings').AsString := '{"theme":"dark"}';
-{ Cast necessário no SQL: :param::jsonb }
+{ SQL cast required for :param::jsonb }
 
-{ Ler campo JSONB }
+{ Read field JSONB }
 LQuery.SQL.Text := 'SELECT settings->>''theme'' FROM ... WHERE id = :id';
 ```
 
@@ -71,14 +71,14 @@ LQuery.SQL.Text := 'SELECT settings->>''theme'' FROM ... WHERE id = :id';
 
 | Type | Delphi Call |
 |------|----------------|
-| **Scalar function** | `SELECT fn_nome(:param)` + `Open` |
-| **Function RETURNS TABLE** | `SELECT * FROM fn_nome(:param)` + `Open` |
-| **Procedure** (PG 11+) | `CALL sp_nome(:param)` + `ExecSQL` |
+| **Scalar function** | `SELECT fn_name(:param)` + `Open` |
+| **Function RETURNS TABLE** | `SELECT * FROM fn_name(:param)` + `Open` |
+| **Procedure** (PG 11+) | `CALL sp_name(:param)` + `ExecSQL` |
 
 ## Transactions
 
 ```pascal
-{ Transação explícita }
+{ Explicit transaction }
 FConnection.StartTransaction;
 try
   FRepoA.Insert(LObjA);
@@ -106,11 +106,11 @@ except
       ekUKViolated:
         raise EDuplicateException.Create('Registro duplicado');
       ekFKViolated:
-        raise EDependencyException.Create('Violação de FK');
+        raise EDependencyException.Create('Foreign key violation');
       ekRecordLocked:
         raise EConflictException.Create('Registro bloqueado');
       ekServerGone:
-        raise EConnectionLostException.Create('Conexão perdida');
+        raise EConnectionLostException.Create('Connection lost');
     else
       raise;
     end;
@@ -132,15 +132,15 @@ end;
 ## Metadata — Check Existence
 
 ```sql
--- Tabela existe?
+-- Does the table exist?
 SELECT COUNT(*) FROM information_schema.tables
 WHERE table_schema = 'public' AND table_name = 'customers';
 
--- Coluna existe?
+-- Does the column exist?
 SELECT COUNT(*) FROM information_schema.columns
 WHERE table_schema = 'public' AND table_name = 'customers' AND column_name = 'email';
 
--- Sequence existe?
+-- Does the sequence exist?
 SELECT COUNT(*) FROM information_schema.sequences
 WHERE sequence_schema = 'public' AND sequence_name = 'customers_id_seq';
 ```

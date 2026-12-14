@@ -24,7 +24,7 @@ Use this skill when developing rich interfaces with **DevExpress** (DEXT) compon
 | `TcxGridDBCardView` | Card view | `cvw` |
 | `TcxDBTreeList` | TreeList data-aware | `trl` |
 | `TdxLayoutControl` | Responsive layout manager | `lyt` |
-| `TdxLayoutGroup` | Grupo dentro de layout | `lgrp` |
+| `TdxLayoutGroup` | Layout group | `lgrp` |
 | `TdxLayoutItem` | Item within layout | `litm` |
 | `TcxDBTextEdit` | Edit text data-aware | `edt` |
 | `TcxDBComboBox` | ComboBox data-aware | `cmb` |
@@ -63,7 +63,7 @@ begin
   LView.OptionsSelection.MultiSelect := True;
 
   //Configure columns individually
-  ConfigureColumn(LView.GetColumnByFieldName('name'), 'Nome', 200);
+  ConfigureColumn(LView.GetColumnByFieldName('name'), 'Name', 200);
   ConfigureColumn(LView.GetColumnByFieldName('cpf'), 'CPF', 120);
   ConfigureColumn(LView.GetColumnByFieldName('email'), 'E-mail', 250);
 end;
@@ -99,7 +99,7 @@ begin
     as TcxGridDBTableSummaryItem;
   LSummary.FieldName := 'id';
   LSummary.Kind := skCount;
-  LSummary.Format := 'Registros: %d';
+  LSummary.Format := 'Records: %d';
   LSummary.Column := AView.GetColumnByFieldName('name');
 end;
 ```
@@ -115,16 +115,16 @@ begin
   lytMain.BeginUpdate;
   try
     //Personal data group
-    lgrpPersonal.Caption := 'Dados Pessoais';
+    lgrpPersonal.Caption := 'Personal details';
     lgrpPersonal.LayoutDirection := ldHorizontal;
 
     //Address group
-    lgrpAddress.Caption := 'Endereço';
+    lgrpAddress.Caption := 'Address';
     lgrpAddress.LayoutDirection := ldHorizontal;
 
     //Configure items
     litmName.Control := edtName;
-    litmName.CaptionOptions.Text := 'Nome:';
+    litmName.CaptionOptions.Text := 'Name:';
     litmName.CaptionOptions.Width := 80;
   finally
     lytMain.EndUpdate;

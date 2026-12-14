@@ -1,6 +1,6 @@
 # Specification: [Feature Name]
 
-## Contexto
+## Context
 
 <!-- Describe the problem or need that this feature solves -->
 
@@ -8,8 +8,8 @@
 
 ### User Stories
 
-1. **How** [user type], **want** [action], **for** [benefit].
-2. **How** [user type], **want** [action], **for** [benefit].
+1. **As a** [user type], **I want** [action] **so that** [benefit].
+2. **As a** [user type], **I want** [action] **so that** [benefit].
 
 ### Acceptance Criteria (EARS)
 
@@ -36,10 +36,10 @@
 
 ```pascal
 type
-  T[NomeDaEntidade] = class
+  T[EntityName] = class
   private
     FId: Integer;
-    // ... campos
+    // ... fields
   public
     property Id: Integer read FId write FId;
     // ... properties
@@ -49,9 +49,10 @@ type
 ### Tables
 
 ```sql
-CREATE TABLE [nome_tabela] (
+-- SQLite example
+CREATE TABLE [table_name] (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  -- campos
+  -- fields
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 ```
@@ -60,7 +61,7 @@ CREATE TABLE [nome_tabela] (
 
 <!-- Describe or reference the screen layout if applicable -->
 
-- Main form: `Tfrm[Nome]`
+- Main form: `Tfrm[Name]`
 - Components: `pgcMain`, `tabSearch`, `tabEdit`
 
 ## Out of Scope

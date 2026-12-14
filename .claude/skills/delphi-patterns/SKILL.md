@@ -20,13 +20,13 @@ Use this skill when the user requests the creation of classes, services, reposit
 ### Repository Interface
 
 ```pascal
-unit MeuApp.Domain.Customer.Repository.Intf;
+unit MyApp.Domain.Customer.Repository.Intf;
 
 interface
 
 uses
   System.Generics.Collections,
-  MeuApp.Domain.Customer.Entity;
+  MyApp.Domain.Customer.Entity;
 
 type
   ///<summary>
@@ -67,7 +67,7 @@ end.
 ### Implementation with FireDAC
 
 ```pascal
-unit MeuApp.Infra.Customer.Repository;
+unit MyApp.Infra.Customer.Repository;
 
 interface
 
@@ -75,8 +75,8 @@ uses
   System.SysUtils,
   System.Generics.Collections,
   FireDAC.Comp.Client,
-  MeuApp.Domain.Customer.Entity,
-  MeuApp.Domain.Customer.Repository.Intf;
+  MyApp.Domain.Customer.Entity,
+  MyApp.Domain.Customer.Repository.Intf;
 
 type
   TCustomerRepository = class(TInterfacedObject, ICustomerRepository)
@@ -136,12 +136,12 @@ end;
 ### Service Interface
 
 ```pascal
-unit MeuApp.Application.Customer.Service.Intf;
+unit MyApp.Application.Customer.Service.Intf;
 
 interface
 
 uses
-  MeuApp.Domain.Customer.Entity;
+  MyApp.Domain.Customer.Entity;
 
 type
   ICustomerService = interface
@@ -160,15 +160,15 @@ end.
 ### Service Implementation
 
 ```pascal
-unit MeuApp.Application.Customer.Service;
+unit MyApp.Application.Customer.Service;
 
 interface
 
 uses
   System.SysUtils,
-  MeuApp.Domain.Customer.Entity,
-  MeuApp.Domain.Customer.Repository.Intf,
-  MeuApp.Application.Customer.Service.Intf;
+  MyApp.Domain.Customer.Entity,
+  MyApp.Domain.Customer.Repository.Intf,
+  MyApp.Application.Customer.Service.Intf;
 
 type
   ///<summary>
@@ -240,14 +240,14 @@ end;
 ## Factory Pattern
 
 ```pascal
-unit MeuApp.Infra.Factory;
+unit MyApp.Infra.Factory;
 
 interface
 
 uses
   FireDAC.Comp.Client,
-  MeuApp.Domain.Customer.Repository.Intf,
-  MeuApp.Application.Customer.Service.Intf;
+  MyApp.Domain.Customer.Repository.Intf,
+  MyApp.Application.Customer.Service.Intf;
 
 type
   ///<summary>
@@ -262,8 +262,8 @@ type
 implementation
 
 uses
-  MeuApp.Infra.Customer.Repository,
-  MeuApp.Application.Customer.Service;
+  MyApp.Infra.Customer.Repository,
+  MyApp.Application.Customer.Service;
 
 class function TServiceFactory.CreateCustomerRepository(AConnection: TFDConnection): ICustomerRepository;
 begin
@@ -282,7 +282,7 @@ end;
 ## Strategy Pattern
 
 ```pascal
-unit MeuApp.Domain.Tax.Strategy;
+unit MyApp.Domain.Tax.Strategy;
 
 interface
 

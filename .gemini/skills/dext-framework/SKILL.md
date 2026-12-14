@@ -33,11 +33,11 @@ begin
   var App := WebApplication;
   var Builder := App.Builder;
 
-  // 1. Registro de Serviços de Injeção de Dependências
+  // 1. Register dependencies
   App.Services.AddSingleton<IEmailService, TEmailService>;
   App.Services.AddScoped<IOrderRepository, TOrderRepository>;
 
-  // 2. Mapeamento de Rotas
+  // 2. Route mapping
   Builder.MapGet<IResult>('/health', 
     function: IResult
     begin
@@ -64,8 +64,8 @@ type
     Age: Integer;
   end;
 
-// 'Dto' é populado via JSON do corpo da requisição automaticamente.
-// 'Database' é injetado via DI.
+// Bind Dto from the request JSON.
+// Inject Database through DI.
 Builder.MapPost<TCreateUserDto, IDatabaseService, IResult>('/users',
   function(Dto: TCreateUserDto; Database: IDatabaseService): IResult
   begin
@@ -81,7 +81,7 @@ Builder.MapPost<TCreateUserDto, IDatabaseService, IResult>('/users',
 ### Path Params & Query
 
 ```pascal
-// Roteamento path-based tipado (Route parameter Binding)
+// Typed route parameters (Route parameter Binding)
 Builder.MapGet<Integer, IResult>('/orders/{id}',
   function(Id: Integer): IResult
   begin
@@ -106,7 +106,7 @@ Avoid using complex RTTI or native ADOTables if you are on Dext. Deliver results
 ```pascal
 uses Dext.Entity;
 
-// P é a representaction da Smart Property para a classe de contexto
+// P represents the smart property in the context class
 var Products := DbContext.Products
   .Where((P.Price > 100) and (P.Stock > 0))  // 'and' bitwise/Smart property syntax
   .OrderBy(P.Name)
@@ -143,7 +143,7 @@ Always return `IResult`-based implementations on endpoints using the `Results` f
 Dext includes more modern promises/tasks primitives than the pure `TTask` originals of Delphi.
 
 ```pascal
-uses Dext.Core.Tasks; // Usar Task Flow da biblioteca central
+uses Dext.Core.Tasks; // Use the core task library
 
 TAsyncTask.Run<TUserProfile>(
   function: TUserProfile

@@ -12,11 +12,11 @@ Intraweb is a VCL-for-the-Web framework that allows you to create stateful busin
 - To maintain user-specific data, strictly use the `UserSessionUnit.pas` unit (`ServerController.UserSession` Instance).
 
 ```pascal
-// ❌ RUIM: Uso Incorreto (Variável de escopo global atende todos as sessões, problema de Multithreading)
+// ❌ Global session state leaks across requests
 var
   LCustomerId: Integer;
 
-// ✅ BOM: Uso Correto (Propriedades seguras do contexto atual)
+// ✅ GOOD: Use session-specific properties
 UserSession.CustomerId := 10;
 ```
 
@@ -29,17 +29,17 @@ In the web context, you should not use blocking code to "wait" for the user, suc
 - In Intraweb version 15 or newer, explore the capabilities of `WebApplication.ShowMessage` combined with Ajax calls and safe web interface interrupts.
 
 ```pascal
-// ❌ RUIM: Bloqueando a thread no Intraweb 
+// ❌ Blocking the IntraWeb thread
 procedure TIWForm1.iwBtnSaveClick(Sender: TObject);
 begin
-  if Application.MessageBox('Deseja salvar?', 'Confirme', MB_YESNO) = IDYES then
-    // Código de salvamento
+  if Application.MessageBox('Save changes?', 'Confirm', MB_YESNO) = IDYES then
+    // Save the record
 end;
 
-// ✅ BOM: Usando Ajax Async do Intraweb
+// ✅ GOOD: Use asynchronous IntraWeb Ajax
 procedure TIWForm1.iwBtnSaveAsyncClick(Sender: TObject; EventParams: TStringList);
 begin
-  WebApplication.ShowMessage('Registro Salvo via Callback Assíncrono!', smAlert);
+  WebApplication.ShowMessage('Record saved via asynchronous callback!', smAlert);
 end;
 ```
 

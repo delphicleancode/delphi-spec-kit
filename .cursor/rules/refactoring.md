@@ -34,19 +34,19 @@ Use these rules when detecting or fixing code smells in Object Pascal. Refactori
 Extract purposeful blocks of code into named methods.
 
 ```pascal
-// ❌ ANTES — método longo sem separaction de responsabilidades
+// ❌ Long method with mixed responsibilities
 procedure TOrderService.PlaceOrder(AOrder: TOrder);
 var
   LTotal: Currency;
   LDiscount: Currency;
   LItem: TOrderItem;
 begin
-  // Calcula total
+  // Calculate total
   LTotal := 0;
   for LItem in AOrder.Items do
     LTotal := LTotal + (LItem.UnitPrice * LItem.Quantity);
 
-  // Aplica desconto
+  // Apply discount
   if AOrder.Customer.IsVip then
     LDiscount := LTotal * 0.10
   else if LTotal > 500 then
@@ -56,19 +56,19 @@ begin
 
   LTotal := LTotal - LDiscount;
 
-  // Valida estoque
+  // Validate stock
   for LItem in AOrder.Items do
   begin
     if LItem.Quantity > LItem.Product.StockQty then
       raise EInvalidOrderException.CreateFmt(
-        'Estoque insuficiente: %s', [LItem.Product.Name]);
+        'Insufficient stock: %s', [LItem.Product.Name]);
   end;
 
   AOrder.TotalAmount := LTotal;
   FRepository.Save(AOrder);
 end;
 
-// ✅ DEPOIS — cada responsibility em seu próprio método
+// ✅ After splitting responsibilities
 procedure TOrderService.PlaceOrder(AOrder: TOrder);
 begin
   ValidateStock(AOrder);
@@ -111,7 +111,7 @@ begin
   for LItem in AOrder.Items do
     if LItem.Quantity > LItem.Product.StockQty then
       raise EInvalidOrderException.CreateFmt(
-        'Estoque insuficiente: %s', [LItem.Product.Name]);
+        'Insufficient stock: %s', [LItem.Product.Name]);
 end;
 ```
 
@@ -122,27 +122,27 @@ end;
 When a class accumulates too many responsibilities, extract the cohesive responsibilities.
 
 ```pascal
-// ❌ ANTES — TCustomer com muita responsibility
+// ❌ TCustomer has too many responsibilities
 TCustomer = class
-  // Data do customer
+  // Customer data
   FName: string;
   FEmail: string;
-  // Data de address
+  // Address data
   FStreet: string;
   FCity: string;
   FZipCode: string;
   FState: string;
-  // Data de contact
+  // Contact details
   FPhone: string;
   FCellPhone: string;
-  // Logic de validation de address
+  // Address validation
   function IsValidZipCode: Boolean;
   function GetFullAddress: string;
-  // Logic de validation de contact
+  // Contact validation
   function HasValidPhone: Boolean;
 end;
 
-// ✅ DEPOIS — responsabilidades extraídas em classes coesas
+// ✅ After extracting cohesive classes
 TAddress = class
 private
   FStreet: string;
@@ -170,11 +170,11 @@ public
   property Email: string read FEmail write FEmail;
 end;
 
-TCustomer = class           // agora coesa — only data do customer
+TCustomer = class           // Cohesive customer data
 private
   FName: string;
-  FAddress: TAddress;       // composição
-  FContact: TContactInfo;   // composição
+  FAddress: TAddress;       // Composition
+  FContact: TContactInfo;   // Composition
 public
   constructor Create(const AName: string);
   destructor Destroy; override;
@@ -191,7 +191,7 @@ end;
 Eliminates nesting by eliminating special cases early.
 
 ```pascal
-// ❌ ANTES — nesting dificulta leitura
+// ❌ Excessive nesting
 procedure ProcessPayment(APayment: TPayment);
 begin
   if Assigned(APayment) then
@@ -202,7 +202,7 @@ begin
       begin
         if APayment.Customer.IsActive then
         begin
-          // logic real aqui... enterrada em 4 níveis
+          // Business logic buried four levels deep
           FGateway.Process(APayment);
         end;
       end;
@@ -210,19 +210,19 @@ begin
   end;
 end;
 
-// ✅ DEPOIS — guard clauses: casos inválidos saem cedo
+// ✅ After adding guard clauses
 procedure ProcessPayment(APayment: TPayment);
 begin
   if not Assigned(APayment) then
-    raise EArgumentNilException.Create('APayment não pode ser nil');
+    raise EArgumentNilException.Create('APayment cannot be nil');
   if APayment.Amount <= 0 then
-    raise EValidationException.Create('Valor deve ser positivo');
+    raise EValidationException.Create('Value must be positive');
   if APayment.IsExpired then
-    raise EBusinessRuleException.Create('Pagamento expirado');
+    raise EBusinessRuleException.Create('Payment expired');
   if not APayment.Customer.IsActive then
-    raise EBusinessRuleException.Create('Cliente inativo');
+    raise EBusinessRuleException.Create('Inactive customer');
 
-  // logic real — sem nesting, direto ao ponto
+  // Business logic after guard clauses
   FGateway.Process(APayment);
 end;
 ```
@@ -232,7 +232,7 @@ end;
 ## 🔢 Replace Magic Numbers with Constants
 
 ```pascal
-// ❌ ANTES
+// ❌ Before
 if AOrder.Items.Count > 10 then
   LDiscount := ATotal * 0.15;
 if ACustomer.Age < 18 then
@@ -240,7 +240,7 @@ if ACustomer.Age < 18 then
 if APassword.Length < 8 then
   raise EException.Create('...');
 
-// ✅ DEPOIS
+// ✅ AFTER
 const
   MAX_ITEMS_WITHOUT_DISCOUNT = 10;
   BULK_DISCOUNT_RATE         = 0.15;
@@ -262,7 +262,7 @@ if APassword.Length < MINIMUM_PASSWORD_LENGTH then
 Replaces `if/case` strings with polymorphism via interfaces.
 
 ```pascal
-// ❌ ANTES — switch no tipo viola OCP
+// ❌ Type switch violates OCP
 function CalculateTax(AOrder: TOrder): Currency;
 begin
   case AOrder.TaxRegime of
@@ -273,7 +273,7 @@ begin
   end;
 end;
 
-// ✅ DEPOIS — polimorfismo via Strategy
+// ✅ AFTER — Polymorphism through Strategy
 ITaxStrategy = interface
   function Calculate(ATotal: Currency): Currency;
 end;
@@ -283,7 +283,7 @@ TLucroPresumidoTax= class(TInterfacedObject, ITaxStrategy) ... end;
 TLucroRealTax     = class(TInterfacedObject, ITaxStrategy) ... end;
 TIsencaoTax       = class(TInterfacedObject, ITaxStrategy) ... end;
 
-// Adicionar novo regime = nova classe, sem tocar no código existente (OCP)
+// Implement new regimes in separate classes
 function CalculateTax(AOrder: TOrder; ATaxStrategy: ITaxStrategy): Currency;
 begin
   Result := ATaxStrategy.Calculate(AOrder.Total);
@@ -297,7 +297,7 @@ end;
 Groups related parameters into a Record or class.
 
 ```pascal
-// ❌ ANTES — método com 6 parâmetros
+// ❌ Method with six parameters
 function SearchCustomers(
   const AName: string;
   const ACity: string;
@@ -306,7 +306,7 @@ function SearchCustomers(
   AMaxAge: Integer;
   AOnlyActive: Boolean): TObjectList<TCustomer>;
 
-// ✅ DEPOIS — parâmetros encapsulados em DTO
+// ✅ After grouping parameters into a DTO
 TCustomerSearchCriteria = record
   Name: string;
   City: string;
@@ -327,7 +327,7 @@ function SearchCustomers(ACriteria: TCustomerSearchCriteria): TObjectList<TCusto
 `with` hides the context and makes debugging and refactoring difficult.
 
 ```pascal
-// ❌ ANTES — com `with`
+// ❌ Before removing with
 procedure LoadCustomer;
 begin
   with qryCustomers do
@@ -341,7 +341,7 @@ begin
   end;
 end;
 
-// ✅ DEPOIS — explícito e legível
+// ✅ After making access explicit
 procedure LoadCustomer;
 begin
   qryCustomers.SQL.Text := 'SELECT * FROM customers WHERE id = :id';
@@ -363,7 +363,7 @@ end;
 When a concrete class is used directly, create an interface to decouple it.
 
 ```pascal
-// ❌ ANTES — acoplado à classe concreta
+// ❌ Before decoupling the concrete class
 TOrderService = class
 private
   FRepository: TFireDACOrderRepository; // acoplado!
@@ -371,7 +371,7 @@ public
   constructor Create(ARepository: TFireDACOrderRepository);
 end;
 
-// ✅ DEPOIS — depende da abstraction
+// ✅ AFTER — Depend on the abstraction
 IOrderRepository = interface
   ['{GUID}']
   function FindById(AId: Integer): TOrder;
@@ -386,7 +386,7 @@ private
 public
   constructor Create(ARepository: IOrderRepository);
 end;
-// Agora testes podem injetar TFakeOrderRepository
+// Tests can inject TFakeOrderRepository
 ```
 
 ---

@@ -32,14 +32,14 @@ In the web context, you should not use blocking code to "wait" for the user, suc
 //❌ BAD: Blocking the thread on the Intraweb
 procedure TIWForm1.iwBtnSaveClick(Sender: TObject);
 begin
-  if Application.MessageBox('Deseja salvar?', 'Confirme', MB_YESNO) = IDYES then
+  if Application.MessageBox('Save changes?', 'Confirm', MB_YESNO) = IDYES then
     //Rescue code
 end;
 
 //✅ GOOD: Using Ajax Async from Intraweb
 procedure TIWForm1.iwBtnSaveAsyncClick(Sender: TObject; EventParams: TStringList);
 begin
-  WebApplication.ShowMessage('Registro Salvo via Callback Assíncrono!', smAlert);
+  WebApplication.ShowMessage('Record saved via asynchronous callback!', smAlert);
 end;
 ```
 

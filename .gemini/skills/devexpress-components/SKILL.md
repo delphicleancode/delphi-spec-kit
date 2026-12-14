@@ -24,7 +24,7 @@ Use this skill when developing rich interfaces with **DevExpress** (DEXT) compon
 | `TcxGridDBCardView` | Card view | `cvw` |
 | `TcxDBTreeList` | TreeList data-aware | `trl` |
 | `TdxLayoutControl` | Responsive layout manager | `lyt` |
-| `TdxLayoutGroup` | Grupo dentro de layout | `lgrp` |
+| `TdxLayoutGroup` | Layout group | `lgrp` |
 | `TdxLayoutItem` | Item within layout | `litm` |
 | `TcxDBTextEdit` | Edit text data-aware | `edt` |
 | `TcxDBComboBox` | ComboBox data-aware | `cmb` |
@@ -43,7 +43,7 @@ Use this skill when developing rich interfaces with **DevExpress** (DEXT) compon
 ## TcxGrid Configuration
 
 ```pascal
-// Criaction programática de colunas
+// Create columns in code
 procedure TfrmCustomerList.ConfigureGrid;
 var
   LView: TcxGridDBTableView;
@@ -51,19 +51,19 @@ begin
   LView := grdCustomers.Views[0] as TcxGridDBTableView;
   LView.DataController.DataSource := dsCustomers;
 
-  // Configurar comportamento
-  LView.OptionsData.Editing := False;        // Somente leitura
+  // Configure behavior
+  LView.OptionsData.Editing := False;        // Read only
   LView.OptionsData.Deleting := False;
   LView.OptionsData.Inserting := False;
-  LView.OptionsView.GroupByBox := True;       // Agrupamento visual
-  LView.OptionsView.Footer := True;          // Rodapé com sumários
-  LView.OptionsView.Indicator := True;       // Indicador de linha
+  LView.OptionsView.GroupByBox := True;       // Visual grouping
+  LView.OptionsView.Footer := True;          // Footer summaries
+  LView.OptionsView.Indicator := True;       // Row indicator
   LView.OptionsCustomize.ColumnFiltering := True;
   LView.OptionsCustomize.ColumnSorting := True;
   LView.OptionsSelection.MultiSelect := True;
 
-  // Configurar colunas individualmente
-  ConfigureColumn(LView.GetColumnByFieldName('name'), 'Nome', 200);
+  // Configure each column
+  ConfigureColumn(LView.GetColumnByFieldName('name'), 'Name', 200);
   ConfigureColumn(LView.GetColumnByFieldName('cpf'), 'CPF', 120);
   ConfigureColumn(LView.GetColumnByFieldName('email'), 'E-mail', 250);
 end;
@@ -81,7 +81,7 @@ end;
 ## Summaries in the Grid
 
 ```pascal
-// Sumário no Footer
+// Footer summary
 procedure ConfigureFooterSummary(AView: TcxGridDBTableView);
 var
   LSummary: TcxGridDBTableSummaryItem;
@@ -99,7 +99,7 @@ begin
     as TcxGridDBTableSummaryItem;
   LSummary.FieldName := 'id';
   LSummary.Kind := skCount;
-  LSummary.Format := 'Registros: %d';
+  LSummary.Format := 'Records: %d';
   LSummary.Column := AView.GetColumnByFieldName('name');
 end;
 ```
@@ -107,24 +107,24 @@ end;
 ## TdxLayoutControl (Responsive Layout)
 
 ```pascal
-// Organizaction de formulário com LayoutControl
-// Vantagens: responsivo, reposiciona automaticamente, visual consistente
+// Arrange the form with LayoutControl
+// Responsive layout with automatic positioning and consistent appearance
 
 procedure TfrmCustomerEdit.ConfigureLayout;
 begin
   lytMain.BeginUpdate;
   try
-    // Grupo de data pessoais
-    lgrpPersonal.Caption := 'Dados Pessoais';
+    // Personal details group
+    lgrpPersonal.Caption := 'Personal details';
     lgrpPersonal.LayoutDirection := ldHorizontal;
 
-    // Grupo de address
-    lgrpAddress.Caption := 'Endereço';
+    // Address group
+    lgrpAddress.Caption := 'Address';
     lgrpAddress.LayoutDirection := ldHorizontal;
 
-    // Configurar itens
+    // Configure items
     litmName.Control := edtName;
-    litmName.CaptionOptions.Text := 'Nome:';
+    litmName.CaptionOptions.Text := 'Name:';
     litmName.CaptionOptions.Width := 80;
   finally
     lytMain.EndUpdate;
@@ -135,18 +135,18 @@ end;
 ## Skinning / Themes
 
 ```pascal
-// Aplicar skin globalmente
+// Apply the global skin
 uses
   dxSkinsCore,
-  dxSkinOffice2019Colorful;  // Skin específico
+  dxSkinOffice2019Colorful;  // Selected skin
 
 procedure TfrmMain.ApplySkin;
 begin
-  // Via SkinController (recomendado)
+  // Via SkinController (recommended)
   sknController.NativeStyle := False;
   sknController.SkinName := 'Office2019Colorful';
 
-  // OU programaticamente
+  // Or configure in code
   cxLookAndFeelController.NativeStyle := False;
   cxLookAndFeelController.SkinName := 'Office2019Colorful';
 end;
@@ -158,7 +158,7 @@ end;
 ## Filters in the Grid
 
 ```pascal
-// Filtro programático
+// Programmatic filter
 procedure TfrmCustomerList.ApplyFilter(const AField, AValue: string);
 var
   LView: TcxGridDBTableView;
@@ -174,7 +174,7 @@ begin
   LView.DataController.Filter.Active := True;
 end;
 
-// Limpar filtro
+// Clear filter
 procedure TfrmCustomerList.ClearFilter;
 begin
   (grdCustomers.Views[0] as TcxGridDBTableView)
@@ -188,7 +188,7 @@ end;
 uses
   cxGridExportLink;
 
-// Exportar para Excel
+// Export to Excel
 procedure TfrmCustomerList.ExportToExcel;
 begin
   cxGridExportLink.ExportGridToXLSX(
@@ -200,7 +200,7 @@ begin
   );
 end;
 
-// Exportar para PDF
+// Export to PDF
 procedure TfrmCustomerList.ExportToPDF;
 begin
   cxGridExportLink.ExportGridToPDF(

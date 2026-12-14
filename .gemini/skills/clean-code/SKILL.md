@@ -62,13 +62,13 @@ begin
     begin
       if AOrder.IsValid then
       begin
-        // logic real aqui
+        // Business logic
       end;
     end;
   end;
 end;
 
-// ✅ BOM — guard clauses
+// ✅ GOOD — guard clauses
 procedure ProcessOrder(AOrder: TOrder);
 begin
   if not Assigned(AOrder) then
@@ -78,7 +78,7 @@ begin
   if not AOrder.IsValid then
     raise EValidationException.Create('Order validation failed');
 
-  // logic real aqui — sem nesting
+  // Business logic after guard clauses
 end;
 ```
 
@@ -99,21 +99,21 @@ end;
 ## Memory Management
 
 ```pascal
-// ✅ Objetos temporários — sempre try/finally
+// ✅ Use try/finally for temporary objects
 LList := TStringList.Create;
 try
   LList.Add('item');
-  // usar LList
+  // Use LList
 finally
   LList.Free;
 end;
 
-// ✅ Interfaces — reference counting automático
+// ✅ Automatic interface reference counting
 var LService: IMyService;
-LService := TMyService.Create; // liberado automaticamente
+LService := TMyService.Create; // Automatically released
 
-// ✅ Owner pattern para componentes visuais
-LButton := TButton.Create(Self); // Self libera automaticamente
+// ✅ Use owners for visual components
+LButton := TButton.Create(Self); // Self releases the component
 ```
 
 ## AI Code Style

@@ -11,13 +11,13 @@ Use these rules when developing with MySQL or MariaDB databases via FireDAC.
 ## Connection Required
 
 ```pascal
-{ Configuração base }
+{ Base configuration }
 FConnection.DriverName := 'MySQL';
 FConnection.Params.Values['Server'] := 'localhost';
 FConnection.Params.Values['Port'] := '3306';
-FConnection.Params.Database := 'meubanco';
+FConnection.Params.Database := 'sampledb';
 FConnection.Params.UserName := 'root';
-FConnection.Params.Password := 'senha';
+FConnection.Params.Password := 'password';
 FConnection.Params.Values['CharacterSet'] := 'utf8mb4';  //NEVER 'utf8' (only 3 bytes!)
 ```
 
@@ -54,10 +54,10 @@ LQuery.ExecSQL;
 ## Native JSON (MySQL 5.7+)
 
 ```pascal
-{ Gravar JSON }
+{ Write JSON }
 LQuery.ParamByName('settings').AsString := '{"theme":"dark"}';
 
-{ Ler campo JSON — operador ->> }
+{ Read field JSON — operator ->> }
 LQuery.SQL.Text := 'SELECT settings->>''$.theme'' FROM ... WHERE id = :id';
 ```
 
@@ -65,9 +65,9 @@ LQuery.SQL.Text := 'SELECT settings->>''$.theme'' FROM ... WHERE id = :id';
 
 | Type | Delphi Call |
 |------|----------------|
-| **Procedure** | `CALL sp_nome(:param)` + `ExecSQL` |
-| **Scalar function** | `SELECT fn_nome(:param)` + `Open` |
-| **Procedure with result set** | `CALL sp_nome(:param)` + `Open` |
+| **Procedure** | `CALL sp_name(:param)` + `ExecSQL` |
+| **Scalar function** | `SELECT fn_name(:param)` + `Open` |
+| **Procedure with result set** | `CALL sp_name(:param)` + `Open` |
 
 ## Transactions
 
@@ -102,11 +102,11 @@ except
       ekUKViolated:
         raise EDuplicateException.Create('Registro duplicado');
       ekFKViolated:
-        raise EDependencyException.Create('Violação de FK');
+        raise EDependencyException.Create('Foreign key violation');
       ekRecordLocked:
         raise EConflictException.Create('Deadlock detectado');
       ekServerGone:
-        raise EConnectionLostException.Create('Conexão perdida');
+        raise EConnectionLostException.Create('Connection lost');
     else
       raise;
     end;
@@ -128,11 +128,11 @@ end;
 ## Metadata — Check Existence
 
 ```sql
--- Tabela existe?
+-- Does the table exist?
 SELECT COUNT(*) FROM information_schema.tables
 WHERE table_schema = DATABASE() AND table_name = 'customers';
 
--- Coluna existe?
+-- Does the column exist?
 SELECT COUNT(*) FROM information_schema.columns
 WHERE table_schema = DATABASE() AND table_name = 'customers' AND column_name = 'email';
 ```

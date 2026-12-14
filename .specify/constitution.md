@@ -35,8 +35,8 @@ Presentation → Application → Domain ← Infrastructure
 ### 4. Pascal Guide Conventions
 
 - Mandatory prefixes: `T`, `I`, `E`, `F`, `A`, `L`
-- Units named as: `Projeto.Camada.Dominio.Funcionalidade.pas`
-- Components with 3-letter prefix: `btn`, `edt`, `lbl`, `cmb`, `qry`, `ds`
+- Units named as: `Project.Layer.Domain.Feature.pas`
+- Components with standard prefix: `btn`, `edt`, `lbl`, `cmb`, `qry`, `ds`
 
 ### 5. Absolute Prohibitions
 
@@ -51,6 +51,6 @@ Presentation → Application → Domain ← Infrastructure
 
 1. **Specify** — Define requirements and acceptance criteria
 2. **Plan** — Design interfaces and classes before implementing
-3. **Implementary** — Clean code following SOLID and conventions
+3. **Implement** — Clean code following SOLID and conventions
 4. **Test** — DUnitX for unit testing
 5. **Review** — Check adherence to the rules of this constitution
